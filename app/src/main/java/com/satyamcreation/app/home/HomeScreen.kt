@@ -2,6 +2,7 @@ package com.satyamcreation.app.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
@@ -71,6 +76,7 @@ fun HomeScreen() {
             SearchProduct()
             BannerSlider()
             ProductCategory()
+            NewArrivals()
         }
     }
 }
@@ -237,20 +243,93 @@ fun ProductCategory() {
         Spacer(modifier = Modifier.height(10.dp))
 
         LazyRow(
-            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(space = 12.dp, alignment = Alignment.CenterHorizontally),
         ) {
-            items(4) {
-                CategoryCard()
+            items(count = 4) {
+                when {
+                    it == 0 -> CategoryCard(id = R.drawable.toys)
+                    it == 1 -> CategoryCard(id = R.drawable.gifts)
+                    it == 2 -> CategoryCard(id = R.drawable.photo_frame)
+                    it == 3 -> CategoryCard(id = R.drawable.products)
+                }
             }
         }
     }
 }
 
 @Composable
-fun CategoryCard() {
+fun CategoryCard(
+    id: Int
+) {
     Card(
         modifier = Modifier.size(150.dp)
+            .border(2.dp, Color.Gray, shape = RoundedCornerShape(15.dp))
     ) {
+        Image(
+            painter = painterResource(id = id),
+            contentDescription = "Toys Category",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
+
+@Composable
+fun NewArrivals() {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .padding(10.dp)
+    ) {
+        Text(
+            text = "New Arrivals"
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            items(count = 16) { index ->
+                NewArrivalCard(R.drawable.products)
+            }
+        }
+    }
+}
+
+@Composable
+fun NewArrivalCard(
+    id: Int
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+            .height(250.dp)
+            .border(1.dp, Color.Gray, shape = RoundedCornerShape(15.dp))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .padding(vertical = 12.dp, horizontal = 8.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.tedy),
+                contentDescription = "Toys Category",
+                modifier = Modifier.size(170.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Teddy Bear", fontWeight = FontWeight.Bold)
+                Icon(
+                    imageVector = Icons.Default.FavoriteBorder,
+                    contentDescription = "Add to Favourites"
+                )
+            }
+
+            Text("$500", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
