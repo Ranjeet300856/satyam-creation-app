@@ -1,25 +1,49 @@
 package com.satyamcreation.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.satyamcreation.app.home.HomeScreen
+import com.satyamcreation.app.productlist.ProductListingScreen
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
+    var categoryName by rememberSaveable {
+        mutableStateOf("")
+    }
+
     NavHost(
         navController = navController,
         startDestination = AppRoutes.Home.route
     ) {
         //Home Screen Destination
         composable(
-            route = AppRoutes.Home.route
+            route = AppRoutes.Home.route,
         ) {
-            HomeScreen()
+            HomeScreen(
+                onProductCategoryClick = { title ->
+                    categoryName = title
+                    navController.navigate(AppRoutes.ProductListing.route)
+                }
+            )
+        }
+
+        //Product Listing Screen Destination
+        composable(
+            route = AppRoutes.ProductListing.route,
+        ) {
+            ProductListingScreen(
+                onBackClick = { navController.popBackStack() },
+                categoryName = categoryName
+            )
         }
     }
 }

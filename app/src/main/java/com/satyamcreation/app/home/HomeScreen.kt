@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.res.painterResource
@@ -42,6 +43,8 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -74,7 +77,9 @@ import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onProductCategoryClick: (String) -> Unit
+) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = { TopBar() },
@@ -85,14 +90,15 @@ fun HomeScreen() {
     ) {
         innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(space = 18.dp)
         ) {
             item(key = "search_product") { SearchProduct() }
             item(key = "banner_slider") { BannerSlider() }
-            item(key = "product_category") {ProductCategory() }
+            item(key = "product_category") { ProductCategory(onProductCategoryClick) }
             newArrivalsSection()
         }
     }
@@ -217,7 +223,8 @@ fun BottomBar(
 @Composable
 fun SearchProduct() {
     Surface(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .heightIn(min = 56.dp),
         tonalElevation = 2.dp,
         shape = RoundedCornerShape(28.dp)
@@ -246,7 +253,9 @@ fun SearchProduct() {
 }
 
 @Composable
-fun BannerSlider() {
+fun BannerSlider(
+
+) {
     val banners = remember {
         listOf(
             R.drawable.banner1,
@@ -272,7 +281,8 @@ fun BannerSlider() {
         Spacer(modifier = Modifier.height(10.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .height(10.dp),
             horizontalArrangement = Arrangement.spacedBy(space = 5.dp, alignment = Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
@@ -280,7 +290,7 @@ fun BannerSlider() {
             repeat(pagerState.pageCount) { index ->
                 Box(
                     modifier = Modifier
-                        .size(if(pagerState.currentPage == index) 10.dp else 5.dp)
+                        .size(if (pagerState.currentPage == index) 10.dp else 5.dp)
                         .background(
                             color = if (pagerState.currentPage == index)
                                 Color(0xFFFFC107)
@@ -296,11 +306,12 @@ fun BannerSlider() {
 
 @Composable
 private fun Banner(
-    banner: Int,
+    banner: Int
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth()
-            .aspectRatio(16.9f/9f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16.9f / 9f),
         shape = RoundedCornerShape(15.dp)
     ) {
         Image(
@@ -313,7 +324,9 @@ private fun Banner(
 }
 
 @Composable
-fun ProductCategory() {
+fun ProductCategory(
+    onProductCategoryClick: (String) -> Unit
+) {
     val categories = remember {
         listOf(
             R.drawable.toys to "Toys",
@@ -344,7 +357,8 @@ fun ProductCategory() {
             ) { (imageRes, title) ->
                 CategoryCard(
                     id = imageRes,
-                    description = "$title Category"
+                    description = "$title Category",
+                    onProductCategoryClick = { onProductCategoryClick(title) }
                 )
             }
         }
@@ -354,11 +368,14 @@ fun ProductCategory() {
 @Composable
 private fun CategoryCard(
     id: Int,
-    description: String
+    description: String,
+    onProductCategoryClick: (String) -> Unit
 ) {
     Card(
-        modifier = Modifier.width(150.dp)
-            .aspectRatio(1f),
+        modifier = Modifier
+            .width(150.dp)
+            .aspectRatio(1f)
+            .clickable { onProductCategoryClick(description) },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp
@@ -416,7 +433,7 @@ fun LazyListScope.newArrivalsSection() {
 }
 
 @Composable
-private fun NewArrivalCard(
+fun NewArrivalCard(
     @DrawableRes imageRes: Int,
     title: String,
     price: String,
@@ -426,7 +443,7 @@ private fun NewArrivalCard(
 ) {
     Card(
         onClick = onCardClick,
-        modifier = modifier.aspectRatio(0.75f),
+        modifier = modifier.aspectRatio(0.60f),
         shape = RoundedCornerShape(15.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
@@ -443,7 +460,7 @@ private fun NewArrivalCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Image(
-                painter = painterResource(id = imageRes), // अब पास किया गया imageRes इस्तेमाल होगा
+                painter = painterResource(id = imageRes),
                 contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -485,6 +502,20 @@ private fun NewArrivalCard(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
+
+            Button(
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFFC107),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "View Details",
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
     }
 }
