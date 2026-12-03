@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.satyamcreation.app.home.HomeScreen
+import com.satyamcreation.app.productdetail.ProductDetailScreen
 import com.satyamcreation.app.productlist.ProductListingScreen
 
 @Composable
@@ -32,7 +33,9 @@ fun AppNavGraph(
                 onProductCategoryClick = { title ->
                     categoryName = title
                     navController.navigate(AppRoutes.ProductListing.route)
-                }
+                },
+
+                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) }
             )
         }
 
@@ -42,8 +45,16 @@ fun AppNavGraph(
         ) {
             ProductListingScreen(
                 onBackClick = { navController.popBackStack() },
-                categoryName = categoryName
+                categoryName = categoryName,
+                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) }
             )
+        }
+
+        //Product Detail Screen Destination
+        composable(
+            route = AppRoutes.ProductDetail.route,
+        ) {
+            ProductDetailScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }

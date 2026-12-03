@@ -78,7 +78,8 @@ import com.satyamcreation.app.R
 
 @Composable
 fun HomeScreen(
-    onProductCategoryClick: (String) -> Unit
+    onProductCategoryClick: (String) -> Unit,
+    onCardClick: () -> Unit
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -98,8 +99,14 @@ fun HomeScreen(
         ) {
             item(key = "search_product") { SearchProduct() }
             item(key = "banner_slider") { BannerSlider() }
-            item(key = "product_category") { ProductCategory(onProductCategoryClick) }
-            newArrivalsSection()
+            item(key = "product_category") {
+                ProductCategory(
+                    onProductCategoryClick
+                )
+            }
+            newArrivalsSection(
+                onCardClick
+            )
         }
     }
 }
@@ -254,9 +261,7 @@ fun SearchProduct() {
 
 @Composable
 fun BannerSlider(
-
-) {
-    val banners = remember {
+    banners: List<Int> = remember {
         listOf(
             R.drawable.banner1,
             R.drawable.banner2,
@@ -264,7 +269,7 @@ fun BannerSlider(
             R.drawable.banner4
         )
     }
-
+) {
     val pagerState = rememberPagerState(pageCount = { banners.size })
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -272,7 +277,7 @@ fun BannerSlider(
         HorizontalPager(
             state = pagerState,
             pageSpacing = 12.dp,
-            key = { page -> banners[page] }
+            key = { page -> page }
         ) {
             page ->
             Banner(banner = banners[page])
@@ -369,7 +374,7 @@ fun ProductCategory(
 private fun CategoryCard(
     id: Int,
     description: String,
-    onProductCategoryClick: (String) -> Unit
+    onProductCategoryClick: (String) -> Unit,
 ) {
     Card(
         modifier = Modifier
@@ -399,7 +404,7 @@ private fun CategoryCard(
     }
 }
 
-fun LazyListScope.newArrivalsSection() {
+fun LazyListScope.newArrivalsSection(onCardClick: () -> Unit) {
     item(key = "new_arrivals_header") {
         Text(
             text = "New Arrivals",
@@ -420,13 +425,15 @@ fun LazyListScope.newArrivalsSection() {
                 imageRes = R.drawable.tedy,
                 title = "Teddy Bear and Gifts",
                 price = "₹500",
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                onCardClick = onCardClick
             )
             NewArrivalCard(
                 imageRes = R.drawable.tedy,
                 title = "Teddy Bear and Gifts",
                 price = "₹500",
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                onCardClick = onCardClick
             )
         }
     }
@@ -439,10 +446,10 @@ fun NewArrivalCard(
     price: String,
     modifier: Modifier = Modifier,
     isFavorite: Boolean = false,
-    onCardClick: () -> Unit = {}
+    onCardClick: () -> Unit
 ) {
     Card(
-        onClick = onCardClick,
+        onClick = { onCardClick() },
         modifier = modifier.aspectRatio(0.60f),
         shape = RoundedCornerShape(15.dp),
         colors = CardDefaults.cardColors(
@@ -504,11 +511,11 @@ fun NewArrivalCard(
             )
 
             Button(
-                onClick = {},
+                onClick = { onCardClick() },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFFFC107),
-                    contentColor = Color.White
+                    contentColor = Color.Black
                 )
             ) {
                 Text(

@@ -28,6 +28,7 @@ import com.satyamcreation.app.home.NewArrivalCard
 fun ProductListingScreen(
     onBackClick: () -> Unit,
     categoryName: String,
+    onCardClick: () -> Unit,
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -53,7 +54,8 @@ fun ProductListingScreen(
                 NewArrivalCard(
                     imageRes = R.drawable.tedy,
                     title = "Teddy Bear and Gifts",
-                    price = "₹500"
+                    price = "₹500",
+                    onCardClick = onCardClick
                 )
             }
         }
