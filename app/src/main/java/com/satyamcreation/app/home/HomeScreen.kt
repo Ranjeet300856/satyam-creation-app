@@ -49,6 +49,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,16 +59,16 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,187 +76,217 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
+import com.satyamcreation.app.ui.theme.AppColors
+import com.satyamcreation.app.ui.theme.AppTypography
 
 @Composable
 fun HomeScreen(
+    onMenuClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onProductCategoryClick: (String) -> Unit,
-    onCardClick: () -> Unit
+    onCardClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = { TopBar() },
-        bottomBar = { BottomBar(
-            selectedIndex = 0,
-            onItemSelected = {}
-        ) }
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopBar(
+                onMenuClick = onMenuClick,
+                onNotificationClick = onNotificationClick
+            )
+        },
+
+        bottomBar = {
+            BottomBar(
+                selectedIndex = 0,
+                onItemSelected = {}
+            )
+        }
     ) {
         innerPadding ->
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                .fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding() + 12.dp,
+                bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                start = 16.dp,
+                end = 16.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(space = 18.dp)
         ) {
-            item(key = "search_product") { SearchProduct() }
-            item(key = "banner_slider") { BannerSlider() }
-            item(key = "product_category") {
-                ProductCategory(
-                    onProductCategoryClick
-                )
-            }
-            newArrivalsSection(
-                onCardClick
-            )
+            item(key = "search_product") { SearchBarPlaceholder(onSearchClick = onSearchClick) }
+            item(key = "banner_slider") { BannerSlider(onProductCategoryClick = onProductCategoryClick) }
+            item(key = "product_category") { ProductCategory(onProductCategoryClick = onProductCategoryClick) }
+            newArrivalsSection(onCardClick = onCardClick)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar() {
-    val primaryStyle = styledText(MaterialTheme.colorScheme.onSurface)
-    val accentStyle = styledText(Color(0xFFFFC107))
+fun TopBar(
+    onMenuClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val onSurfaceColor = AppColors.onSurface
+    val primaryColor = AppColors.primary
+    val baseTextStyle = AppTypography.titleLarge.toSpanStyle()
 
-    val titleText = remember(primaryStyle, accentStyle) {
+    val titleText = remember(onSurfaceColor, primaryColor, baseTextStyle) {
         buildAnnotatedString {
-            withStyle(style = primaryStyle) {
+            withStyle(style = baseTextStyle.copy(color = onSurfaceColor)) {
                 append("Satyam")
             }
-            withStyle(style = accentStyle) {
+            withStyle(style = baseTextStyle.copy(color = primaryColor)) {
                 append("Creation")
             }
         }
     }
 
     CenterAlignedTopAppBar(
+        modifier = modifier,
         title = {
             Text(
-                text = titleText
+                text = titleText,
+                maxLines = 1
             )
         },
-
         navigationIcon = {
-            IconButton(
-                onClick = {}
-            ) {
+            IconButton(onClick = onMenuClick) {
                 Icon(
                     imageVector = Icons.Default.Menu,
-                    contentDescription = "Navigation Drawer"
+                    contentDescription = "Open Menu",
+                    tint = onSurfaceColor
                 )
             }
         },
-
         actions = {
-            IconButton(
-                onClick = {}
-            ) {
+            IconButton(onClick = onNotificationClick) {
                 Icon(
                     imageVector = Icons.Default.Notifications,
-                    contentDescription = "Notification Icon"
+                    contentDescription = "Notifications",
+                    tint = onSurfaceColor
                 )
             }
-        }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = AppColors.surface,
+            scrolledContainerColor = AppColors.surface
+        )
     )
 }
 
-private fun styledText(
-    color: Color
-): SpanStyle {
-    return SpanStyle(
-        fontWeight = FontWeight.Bold,
-        color = color,
-        fontSize = 25.sp
-    )
-}
+data class BottomNavItem(
+    val label: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+)
 
 @Composable
 fun BottomBar(
     selectedIndex: Int,
-    onItemSelected: (Int) -> Unit
+    onItemSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val items = remember {
         listOf(
-            Triple("Home", Icons.Filled.Home, Icons.Outlined.Home),
-            Triple("Search", Icons.Filled.Search, Icons.Outlined.Search),
-            Triple("Category", Icons.Filled.Category, Icons.Outlined.Category),
-            Triple("Wishlist", Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
-            Triple("Profile", Icons.Filled.Person, Icons.Outlined.Person)
+            BottomNavItem("Home", Icons.Filled.Home, Icons.Outlined.Home),
+            BottomNavItem("Search", Icons.Filled.Search, Icons.Outlined.Search),
+            BottomNavItem("Categories", Icons.Filled.Category, Icons.Outlined.Category),
+            BottomNavItem("Wishlist", Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+            BottomNavItem("Profile", Icons.Filled.Person, Icons.Outlined.Person)
         )
     }
 
-    NavigationBar(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = Color.White,
-        tonalElevation = 8.dp
-    ) {
-        items.forEachIndexed { index, (label, selectedIcon, unselectedIcon) ->
-            val isSelected = selectedIndex == index
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = AppColors.outlineVariant
+        )
 
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = {
-                    if (!isSelected) {
-                        onItemSelected(index)
-                    }
-                },
-                icon = {
-                    Icon(
-                        imageVector = if (isSelected) selectedIcon else unselectedIcon,
-                        contentDescription = label
-                    )
-                },
-                label = {
-                    Text(
-                        text = label,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                alwaysShowLabel = true,
+        NavigationBar(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = AppColors.surface,
+            tonalElevation = 0.dp
+        ) {
+            items.forEachIndexed { index, item ->
+                val isSelected = selectedIndex == index
 
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color(0xFFFFC107),
-                    selectedTextColor = Color(0xFFFFC107),
-                    indicatorColor = Color.Transparent,
-                    unselectedIconColor = Color.Gray,
-                    unselectedTextColor = Color.Gray
+                NavigationBarItem(
+                    selected = isSelected,
+                    onClick = {
+                        if (!isSelected) {
+                            onItemSelected(index)
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = item.label
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = item.label,
+                            style = AppTypography.labelSmall,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    alwaysShowLabel = true,
+
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AppColors.onPrimaryContainer,
+                        selectedTextColor = AppColors.onSurface,
+                        indicatorColor = AppColors.primaryContainer,
+                        unselectedIconColor = AppColors.onSurfaceVariant,
+                        unselectedTextColor = AppColors.onSurfaceVariant
+                    )
                 )
-            )
+            }
         }
     }
 }
 
 @Composable
-fun SearchProduct() {
+fun SearchBarPlaceholder(
+    onSearchClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Surface(
-        modifier = Modifier
+        onClick = onSearchClick,
+        modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
-        tonalElevation = 2.dp,
-        shape = RoundedCornerShape(28.dp)
+            .heightIn(min = 52.dp),
+        shape = CircleShape,
+        color = AppColors.surface,
+        border = BorderStroke(1.dp, AppColors.outline)
     ) {
-        TextField(
-            value = "",
-            onValueChange = {},
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = { Text("Search Product") },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search Icon"
-                )
-            },
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Search Products",
+                tint = AppColors.onSurfaceVariant
             )
-        )
+
+            Text(
+                text = "Search gifts, frames, toys...",
+                style = AppTypography.bodyMedium,
+                color = AppColors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -268,7 +299,8 @@ fun BannerSlider(
             R.drawable.banner3,
             R.drawable.banner4
         )
-    }
+    },
+    onProductCategoryClick: (String) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { banners.size })
     Column(
@@ -280,7 +312,7 @@ fun BannerSlider(
             key = { page -> page }
         ) {
             page ->
-            Banner(banner = banners[page])
+            Banner(banner = banners[page], onProductCategoryClick = onProductCategoryClick)
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -311,9 +343,11 @@ fun BannerSlider(
 
 @Composable
 private fun Banner(
-    banner: Int
+    banner: Int,
+    onProductCategoryClick: (String) -> Unit
 ) {
     Card(
+        onClick = { onProductCategoryClick("") },
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(16.9f / 9f),
@@ -344,11 +378,24 @@ fun ProductCategory(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            text = "Shop By Category",
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Shop By Category",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp
+            )
+
+            TextButton(onClick = {}) {
+                Text(
+                    text = "View All",
+                    color = Color(0xFFFFC107)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(10.dp))
 
