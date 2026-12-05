@@ -29,12 +29,14 @@ fun ProductListingScreen(
     onBackClick: () -> Unit,
     categoryName: String,
     onCardClick: () -> Unit,
+    onSearchClick: () -> Unit
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = { ProductListingScreenTopBar(
             onBackClick,
-            categoryName
+            categoryName,
+            onSearchClick = onSearchClick
         ) }
     ) {
         innerPadding ->
@@ -55,7 +57,7 @@ fun ProductListingScreen(
                     imageRes = R.drawable.tedy,
                     title = "Teddy Bear and Gifts",
                     price = "₹500",
-                    onCardClick = onCardClick
+                    onCardClick = onCardClick,
                 )
             }
         }
@@ -66,7 +68,8 @@ fun ProductListingScreen(
 @Composable
 fun ProductListingScreenTopBar(
     onBackClick: () -> Unit,
-    categoryName: String
+    categoryName: String,
+    onSearchClick: () -> Unit
 ) {
     TopAppBar(
         title = {
@@ -92,7 +95,7 @@ fun ProductListingScreenTopBar(
 
         actions = {
             IconButton(
-                onClick = {}
+                onClick = { onSearchClick() }
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,

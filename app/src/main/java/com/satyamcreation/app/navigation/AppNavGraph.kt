@@ -9,10 +9,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.satyamcreation.app.category.CategoryScreen
 import com.satyamcreation.app.home.HomeScreen
+import com.satyamcreation.app.notification.NotificationScreen
 import com.satyamcreation.app.productdetail.ProductDetailScreen
 import com.satyamcreation.app.productlist.ProductListingScreen
+import com.satyamcreation.app.profile.ProfileScreen
 import com.satyamcreation.app.searchproduct.SearchProductScreen
+import com.satyamcreation.app.wishlist.WishlistScreen
 
 @Composable
 fun AppNavGraph(
@@ -22,50 +26,96 @@ fun AppNavGraph(
         mutableStateOf("")
     }
 
+    val onTabSelected: (Int) -> Unit = { index ->
+        val targetRoute = when(index) {
+            0 -> AppRoutes.Home.route
+            1 -> AppRoutes.SearchProduct.route
+            2 -> AppRoutes.Category.route
+            3 -> AppRoutes.Wishlist.route
+            4 -> AppRoutes.Profile.route
+            else -> AppRoutes.Home.route
+        }
+        navController.navigate(targetRoute) {
+            popUpTo(AppRoutes.Home.route) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.Home.route
+        startDestination = AppRoutes.Home.route,
     ) {
         //Home Screen Destination
-        composable(
-            route = AppRoutes.Home.route,
-        ) {
+        composable(route = AppRoutes.Home.route,) {
             HomeScreen(
+                onTabSelected = onTabSelected,
                 onProductCategoryClick = { title ->
                     categoryName = title
                     navController.navigate(AppRoutes.ProductListing.route)
                 },
-
+                onViewAllClick = { navController.navigate(AppRoutes.Category.route) },
                 onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
-                onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route)},
+                onSearchClick = { onTabSelected(1) },
                 onMenuClick = {},
-                onNotificationClick = {}
+                onNotificationClick = { navController.navigate(AppRoutes.Notification.route) }
             )
         }
 
         //Product Listing Screen Destination
-        composable(
-            route = AppRoutes.ProductListing.route,
-        ) {
+        composable(route = AppRoutes.ProductListing.route) {
             ProductListingScreen(
                 onBackClick = { navController.popBackStack() },
                 categoryName = categoryName,
-                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) }
+                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
+                onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) }
             )
         }
 
         //Product Detail Screen Destination
-        composable(
-            route = AppRoutes.ProductDetail.route,
-        ) {
-            ProductDetailScreen(onBackClick = { navController.popBackStack() })
+        composable(route = AppRoutes.ProductDetail.route) {
+            ProductDetailScreen(
+                onBackClick = { navController.popBackStack() }
+            )
         }
 
         //Search Product Destination
-        composable(
-            route = AppRoutes.SearchProduct.route
-        ) {
-            SearchProductScreen(onBackClick = { navController.popBackStack() })
+        composable(route = AppRoutes.SearchProduct.route) {
+            SearchProductScreen(
+                onTabSelected = onTabSelected,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        //Category Screen Destination
+        composable(route = AppRoutes.Category.route) {
+            CategoryScreen(
+                onTabSelected = onTabSelected,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        //Wishlist Screen Destination
+        composable(route = AppRoutes.Wishlist.route) {
+            WishlistScreen(
+                onTabSelected = onTabSelected,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        //Profile Screen Destination
+        composable(route = AppRoutes.Profile.route) {
+            ProfileScreen(
+                onTabSelected = onTabSelected,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        //Notification Screen Destination
+        composable(route = AppRoutes.Notification.route) {
+            NotificationScreen(
+                onBackClick = { navController.popBackStack() }
+            )
         }
     }
 }
