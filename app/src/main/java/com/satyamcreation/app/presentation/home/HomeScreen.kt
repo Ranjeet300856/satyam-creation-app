@@ -2,9 +2,7 @@ package com.satyamcreation.app.presentation.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,14 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -52,6 +47,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
 import com.satyamcreation.app.presentation.common.BottomBar
+import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductCard
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
@@ -101,8 +97,16 @@ fun HomeScreen(
             }
 
             item(key = "banner_slider") {
-                BannerSlider(
-                    onProductCategoryClick = onProductCategoryClick,
+                ImageSlider(
+                    images = remember {
+                        listOf(
+                            R.drawable.banner1,
+                            R.drawable.banner2,
+                            R.drawable.banner3,
+                            R.drawable.banner4
+                        )
+                    },
+                    onImageClick = {},
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -208,61 +212,6 @@ fun SearchBarPlaceholder(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-    }
-}
-
-@Composable
-fun BannerSlider(
-    onProductCategoryClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    banners: List<Int> = remember {
-        listOf(
-            R.drawable.banner1,
-            R.drawable.banner2,
-            R.drawable.banner3,
-            R.drawable.banner4
-        )
-    }
-) {
-    val pagerState = rememberPagerState(pageCount = { banners.size })
-    Column(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            pageSpacing = 12.dp,
-            key = { page -> page }
-        ) {
-            page ->
-            Banner(
-                banner = banners[page],
-                onProductCategoryClick = onProductCategoryClick
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(space = 5.dp, alignment = Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            repeat(pagerState.pageCount) { index ->
-                Box(
-                    modifier = Modifier
-                        .size(if(pagerState.currentPage == index) 10.dp else 5.dp)
-                        .background(
-                            color = if (pagerState.currentPage == index)
-                                AppColors.primary
-                            else
-                                AppColors.outlineVariant,
-                            shape = CircleShape
-                        )
-                )
-            }
         }
     }
 }

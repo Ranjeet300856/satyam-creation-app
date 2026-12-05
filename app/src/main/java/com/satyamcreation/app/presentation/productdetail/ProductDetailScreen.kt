@@ -67,6 +67,7 @@ import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
+import com.satyamcreation.app.presentation.common.ImageSlider
 
 @Composable
 fun ProductDetailScreen(
@@ -77,6 +78,15 @@ fun ProductDetailScreen(
     onFavoriteClick: () -> Unit = {},
     onEnquireClick: () -> Unit = {}
 ) {
+    val productImages = remember {
+        listOf(
+            R.drawable.baby,
+            R.drawable.tedy,
+            R.drawable.baby,
+            R.drawable.tedy
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppColors.background,
@@ -104,16 +114,10 @@ fun ProductDetailScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "product_image") {
-                BannerSlider(
-                    banners = remember {
-                        listOf(
-                            R.drawable.baby,
-                            R.drawable.baby,
-                            R.drawable.baby,
-                            R.drawable.baby
-                        )
-                    },
-                    onProductCategoryClick = {},
+                ImageSlider(
+                    images = productImages,
+                    onImageClick = {},
+                    aspectRatio = 1f,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
