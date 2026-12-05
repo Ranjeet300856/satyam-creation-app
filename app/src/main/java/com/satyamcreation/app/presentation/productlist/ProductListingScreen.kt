@@ -1,6 +1,8 @@
 package com.satyamcreation.app.presentation.productlist
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,34 +12,41 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
-import com.satyamcreation.app.presentation.home.NewArrivalCard
+import com.satyamcreation.app.presentation.common.ProductCard
+import com.satyamcreation.app.ui.theme.AppColors
+import com.satyamcreation.app.ui.theme.AppTypography
 
 @Composable
 fun ProductListingScreen(
-    onBackClick: () -> Unit,
     categoryName: String,
+    onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onCardClick: () -> Unit,
-    onSearchClick: () -> Unit
+    modifier: Modifier = Modifier,
+    onFavoriteClick: () -> Unit = {}
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = { ProductListingScreenTopBar(
-            onBackClick,
-            categoryName,
-            onSearchClick = onSearchClick
-        ) }
+        modifier = modifier.fillMaxSize(),
+        containerColor = AppColors.background,
+        topBar = {
+            ProductListingScreenTopBar(
+                onBackClick = onBackClick,
+                onSearchClick = onSearchClick,
+                categoryName = categoryName
+            )
+        }
     ) {
         innerPadding ->
         LazyVerticalGrid(
@@ -47,17 +56,18 @@ fun ProductListingScreen(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(
                 count = 10,
                 key = { index -> "product_$index" }
             ) {
-                NewArrivalCard(
+                ProductCard(
                     imageRes = R.drawable.tedy,
                     title = "Teddy Bear and Gifts",
                     price = "₹500",
                     onCardClick = onCardClick,
+                    onFavoriteClick = onFavoriteClick
                 )
             }
         }
@@ -66,42 +76,48 @@ fun ProductListingScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductListingScreenTopBar(
+private fun ProductListingScreenTopBar(
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     categoryName: String,
-    onSearchClick: () -> Unit
 ) {
-    TopAppBar(
-        title = {
-            Text(
-                text = categoryName,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+    Column {
+        TopAppBar(
+            title = {
+                Text(
+                    text = categoryName,
+                    style = AppTypography.titleLarge,
+                    color = AppColors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = AppColors.onSurface
+                    )
+                }
+            },
+            actions = {
+                IconButton(onClick = onSearchClick) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search Product",
+                        tint = AppColors.onSurface
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = AppColors.surface
             )
-        },
+        )
 
-        navigationIcon = {
-            IconButton(
-                onClick = { onBackClick() }
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to Home"
-                )
-            }
-        },
-
-        actions = {
-            IconButton(
-                onClick = { onSearchClick() }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search Product"
-                )
-            }
-        }
-    )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = AppColors.outlineVariant
+        )
+    }
 }

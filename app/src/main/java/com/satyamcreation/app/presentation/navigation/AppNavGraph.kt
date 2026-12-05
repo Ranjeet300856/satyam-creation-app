@@ -75,7 +75,8 @@ fun AppNavGraph(
         //Product Detail Screen Destination
         composable(route = AppRoutes.ProductDetail.route) {
             ProductDetailScreen(
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onRelatedProductClick = { navController.navigate(AppRoutes.ProductDetail.route) }
             )
         }
 

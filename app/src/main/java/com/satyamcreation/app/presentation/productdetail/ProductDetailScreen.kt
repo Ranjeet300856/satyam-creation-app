@@ -1,5 +1,7 @@
 package com.satyamcreation.app.presentation.productdetail
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,13 +25,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LineWeight
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Whatsapp
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -43,12 +46,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,29 +61,47 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
-
 import com.satyamcreation.app.presentation.home.BannerSlider
-
+import com.satyamcreation.app.ui.theme.AppColors
+import com.satyamcreation.app.ui.theme.AppTypography
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
 
 @Composable
-fun ProductDetailScreen(onBackClick: () -> Boolean) {
+fun ProductDetailScreen(
+    onBackClick: () -> Unit,
+    onRelatedProductClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShareClick: () -> Unit = {},
+    onFavoriteClick: () -> Unit = {},
+    onEnquireClick: () -> Unit = {}
+) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = { ProductDetailScreenTopBar(onBackClick) },
-        bottomBar = { ProductDetailScreenBottomBar()}
+        modifier = modifier.fillMaxSize(),
+        containerColor = AppColors.background,
+        topBar = {
+            ProductDetailScreenTopBar(
+                onBackClick = onBackClick,
+                onShareClick = onShareClick,
+                onFavoriteClick = onFavoriteClick
+            )
+        },
+
+        bottomBar = {
+            ProductDetailScreenBottomBar(
+                onEnquireClick = onEnquireClick,
+                onFavoriteClick = onFavoriteClick
+            )
+        }
     ) {
         innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(
-                horizontal = 16.dp,
-                vertical = 8.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "product_image") {
                 BannerSlider(
@@ -92,24 +113,33 @@ fun ProductDetailScreen(onBackClick: () -> Boolean) {
                             R.drawable.baby
                         )
                     },
-                    onProductCategoryClick = {}
+                    onProductCategoryClick = {},
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
 
             item(key = "product_details") {
-                ProductInfo()
+                ProductInfo(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
 
             item(key = "product_description") {
-                ProductDescription()
+                ProductDescription(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
 
             item(key = "product_specification") {
-                ProductSpecification()
+                ProductSpecification(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
 
             item(key = "related_product") {
-                RelatedProduct()
+                RelatedProduct(
+                    onProductClick = onRelatedProductClick
+                )
             }
         }
     }
@@ -117,226 +147,146 @@ fun ProductDetailScreen(onBackClick: () -> Boolean) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductDetailScreenTopBar(
-    onBackClick: () -> Boolean
+private fun ProductDetailScreenTopBar(
+    onBackClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    onShareClick: () -> Unit,
+    isFavorite: Boolean = false
 ) {
-    TopAppBar(
-        title = {},
-        navigationIcon = {
-            IconButton(
-                onClick = { onBackClick() }
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to Home"
-                )
-            }
-        },
+    Column {
+        TopAppBar(
+            title = {},
+            navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = AppColors.onSurface
+                    )
+                }
+            },
+            actions = {
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        imageVector = if (isFavorite) {
+                            Icons.Filled.Favorite
+                        } else {
+                            Icons.Outlined.FavoriteBorder
+                        },
+                        contentDescription = if (isFavorite) {
+                            "Remove from Wishlist"
+                        } else {
+                            "Add to Wishlist"
+                        },
+                        tint = if (isFavorite) AppColors.error else AppColors.onSurface
+                    )
+                }
 
-        actions = {
-            IconButton(
-                onClick = {}
-            ) {
-                Icon(
-                    imageVector = Icons.Default.FavoriteBorder,
-                    contentDescription = "Add to Wishlist"
-                )
-            }
-
-            IconButton(
-                onClick = {}
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Share,
-                    contentDescription = "Share Product"
-                )
-            }
-        }
-    )
-}
-@Composable
-fun ProductDetailScreenBottomBar() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Button(
-            onClick = {},
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color.Red
-            ),
-
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(
-                width = 1.dp,
-                color = Color.Red
+                IconButton(onClick = onShareClick) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "Share Product",
+                        tint = AppColors.onSurface
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = AppColors.surface
             )
-        ) {
-            Icon(
-                imageVector = Icons.Default.FavoriteBorder,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-
-            Spacer(modifier = Modifier.width(5.dp))
-
-            Text(
-                text = "Add to Wishlist",
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Button(
-            onClick = {},
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFFFC107),
-                contentColor = Color.Black
-            ),
-
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Whatsapp,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-
-            Spacer(modifier = Modifier.width(5.dp))
-
-            Text(
-                text = "Contact to Order",
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-fun ProductInfo() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = "Teddy Bear",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "₹500",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    text = "50% OFF",
-                    modifier = Modifier.background(
-                        color = Color(0xFFFFC107),
-                        shape = RoundedCornerShape(12.dp)
-                    ).padding(horizontal = 8.dp),
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Text(
-                text = "In Stock",
-                color = Color(0xFF2E7D32),
-                modifier = Modifier.background(
-                    color = Color(0xFFC8E6C9),
-                    shape = RoundedCornerShape(12.dp)
-                ).padding(horizontal = 8.dp),
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Text(
-            text = "M.R.P ₹1000",
-            textDecoration = TextDecoration.LineThrough,
-            color = Color.Gray
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = AppColors.outlineVariant
         )
     }
 }
-
 @Composable
-fun ProductDescription() {
-    var expanded by remember {
-        mutableStateOf(false)
-    }
-
+private fun ProductDetailScreenBottomBar(
+    onEnquireClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isFavorite: Boolean = false
+) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(15.dp),
-        tonalElevation = 2.dp,
-        border = BorderStroke(
-            width = 1.dp,
-            color = Color(0xFFE0E0E0)
-        ),
-
-        color = Color.White
+        modifier = modifier.fillMaxWidth(),
+        color = AppColors.surface,
+        shadowElevation = 6.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Description,
-                    contentDescription = "Product Description"
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Product Description",
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.",
-                maxLines = if(expanded) Int.MAX_VALUE else 3,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 20.sp,
-                color = Color.DarkGray
+        Column {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = AppColors.outlineVariant
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = { expanded = !expanded }
+                OutlinedButton(
+                    onClick = onFavoriteClick,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, AppColors.error),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if(isFavorite) {
+                            AppColors.error.copy(alpha = 0.08f)
+                        } else {
+                            AppColors.surface
+                        },
+                        contentColor = AppColors.error
+                    )
                 ) {
+                    Icon(
+                        imageVector = if(isFavorite) {
+                            Icons.Filled.Favorite
+                        } else {
+                            Icons.Outlined.FavoriteBorder
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
                     Text(
-                        text = if (expanded) "Show Less" else "Show More",
-                        color = Color(0xFFFFC107),
+                        text = if(isFavorite) "Wishlisted" else "Add to Wishlist",
+                        style = AppTypography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Button(
+                    onClick = onEnquireClick,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppColors.primary,
+                        contentColor = AppColors.onPrimary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Whatsapp,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    Text(
+                        text = "Contact to Order",
+                        style = AppTypography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -345,145 +295,243 @@ fun ProductDescription() {
 }
 
 @Composable
-fun ProductSpecification() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(15.dp),
-        tonalElevation = 2.dp,
-        border = BorderStroke(
-            width = 1.dp,
-            color = Color(0xFFE0E0E0)
-        ),
-
-        color = Color.White
+private fun ProductInfo(
+    modifier: Modifier = Modifier,
+    title: String = "Teddy Bear",
+    sellingPrice: String = "₹500",
+    mrpPrice: String = "₹1000",
+    discountText: String = "50% OFF",
+    isInStock: Boolean = true
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        Text(
+            text = title,
+            style = AppTypography.titleLarge,
+            color = AppColors.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Product Specification"
-                )
-                Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Product Specification",
-                    fontWeight = FontWeight.Bold
+                    text = sellingPrice,
+                    style = AppTypography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.onBackground,
+                    maxLines = 1,
+                    softWrap = false
                 )
+
+                if(discountText.isNotBlank()) {
+                    Text(
+                        text = discountText,
+                        style = AppTypography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = AppColors.onPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .background(
+                                color = AppColors.primary,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
 
-            SpecificationItem(
-                title = "Material",
-                value = "Soft Plush Fabric",
-                icon = Icons.Default.Image
-            )
-
-            SpecificationItem(
-                title = "Color",
-                value = "Cream & Red",
-                icon = Icons.Default.ColorLens
-            )
-
-            SpecificationItem(
-                title = "Size",
-                value = "12 Inches (30CM)",
-                icon = Icons.Default.FormatSize
-            )
-
-            SpecificationItem(
-                title = "Weight",
-                value = "350g",
-                icon = Icons.Default.LineWeight
-            )
-
-            SpecificationItem(
-                title = "Ideal For",
-                value = "Gift and Decoration",
-                icon = Icons.Default.CardGiftcard
-            )
-        }
-    }
-}
-
-@Composable
-fun SpecificationItem(
-    title: String,
-    value: String,
-    icon: ImageVector
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null
-            )
-            Spacer(modifier = Modifier.width(5.dp))
+            val stockBgColor = if(isInStock) Color(0xFFC8E6C9) else AppColors.error.copy(alpha = 0.12f)
+            val stockTextColor = if(isInStock) Color(0xFF2E7D32) else AppColors.error
 
             Text(
-                text = title,
-                fontWeight = FontWeight.Bold
+                text = if(isInStock) "In Stock" else "Out of Stock",
+                style = AppTypography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = stockTextColor,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .background(
+                        color = stockBgColor,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
 
-        Row(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(value)
+        if(mrpPrice.isNotBlank()) {
+            Text(
+                text = "M.R.P. $mrpPrice",
+                style = AppTypography.bodyMedium,
+                textDecoration = TextDecoration.LineThrough,
+                color = AppColors.onSurfaceVariant
+            )
         }
     }
-
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = Color(0xFFE0E0E0)
-    )
 }
 
 @Composable
-fun RelatedProduct() {
+private fun ProductDescription(
+    modifier: Modifier = Modifier,
+    description: String = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged."
+) {
+    if(description.isBlank()) return
+    var expanded by remember { mutableStateOf(false) }
+    var isTextOverflowing by remember { mutableStateOf(false) }
+
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(15.dp),
-        tonalElevation = 2.dp,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppColors.surface,
+        contentColor = AppColors.onSurface,
+        tonalElevation = 0.dp,
         border = BorderStroke(
             width = 1.dp,
-            color = Color(0xFFE0E0E0)
-        ),
-
-        color = Color.White
+            color = AppColors.outlineVariant
+        )
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
                 .padding(16.dp)
+                .animateContentSize()
         ) {
-            Row() {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(
-                    imageVector = Icons.Default.CardGiftcard,
-                    contentDescription = null
+                    imageVector = Icons.Default.Description,
+                    contentDescription = null,
+                    tint = AppColors.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
-
-                Spacer(modifier = Modifier.width(5.dp))
-
-                Text("Related Products", fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Product Description",
+                    style = AppTypography.titleMedium,
+                    color = AppColors.onSurface
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    count = 10,
-                    key = { rowIndex -> "related_product_row_$rowIndex" }
+
+            Text(
+                text = description,
+                style = AppTypography.bodyMedium,
+                color = AppColors.onSurfaceVariant,
+                maxLines = if(expanded) Int.MAX_VALUE else 3,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { textLayoutResult ->
+                    if (!expanded) {
+                        isTextOverflowing = textLayoutResult.hasVisualOverflow
+                    }
+                }
+            )
+
+            if(isTextOverflowing || expanded) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    RelatedCard()
+                    TextButton(
+                        onClick = { expanded = !expanded },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = if (expanded) "Show Less" else "Show More",
+                            style = AppTypography.labelLarge,
+                            color = AppColors.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+data class SpecificationData( // This is a Part Time Helper Class
+    val icon: ImageVector,
+    val title: String,
+    val value: String
+)
+@Composable
+private fun ProductSpecification(
+    modifier: Modifier = Modifier,
+    specifications: List<SpecificationData> = listOf(
+        SpecificationData(Icons.Default.Layers, "Material", "Soft Plush Fabric"),
+        SpecificationData(Icons.Default.ColorLens, "Color", "Cream & Red"),
+        SpecificationData(Icons.Default.Straighten, "Size", "12 Inches (30 CM)"),
+        SpecificationData(Icons.Default.Scale, "Weight", "350g"),
+        SpecificationData(Icons.Default.CardGiftcard, "Ideal For", "Gift and Decoration")
+    )
+) {
+    if(specifications.isEmpty()) return
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppColors.surface,
+        contentColor = AppColors.onSurface,
+        tonalElevation = 0.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = AppColors.outlineVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = AppColors.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Product Specification",
+                    style = AppTypography.titleMedium,
+                    color = AppColors.onSurface
+                )
+            }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = AppColors.outlineVariant.copy(alpha = 0.6f)
+            )
+
+            specifications.forEachIndexed { index, spec ->
+                SpecificationItem(
+                    icon = spec.icon,
+                    title = spec.title,
+                    value = spec.value
+                )
+
+                if (index < specifications.lastIndex) {
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = AppColors.outlineVariant.copy(alpha = 0.4f)
+                    )
                 }
             }
         }
@@ -491,39 +539,149 @@ fun RelatedProduct() {
 }
 
 @Composable
-fun RelatedCard() {
+private fun SpecificationItem(
+    icon: ImageVector,
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.weight(0.42f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AppColors.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = title,
+                style = AppTypography.bodyMedium,
+                color = AppColors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Text(
+            text = value,
+            modifier = Modifier.weight(0.58f),
+            style = AppTypography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = AppColors.onSurface
+        )
+    }
+}
+
+@Composable
+private fun RelatedProduct(
+    onProductClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.CardGiftcard,
+                contentDescription = null,
+                tint = AppColors.onSurface,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Related Products",
+                style = AppTypography.titleMedium,
+                color = AppColors.onSurface
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(
+                count = 10,
+                key = { rowIndex -> "related_product_row_$rowIndex" }
+            ) {
+                RelatedCard(onCardClick = onProductClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RelatedCard(
+    onCardClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes imageRes: Int = R.drawable.baby,
+    title: String = "Teddy Bear",
+    price: String = "₹250"
+) {
     Card(
-        modifier = Modifier.width(140.dp)
-            .height(180.dp),
+        onClick = { onCardClick() },
+        modifier = modifier.width(140.dp),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp
         ),
 
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = AppColors.surface
         ),
 
         border = BorderStroke(
             width = 1.dp,
-            color = Color(0xFFE0E0E0)
+            color = AppColors.outlineVariant
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier.fillMaxWidth()
+                .padding(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(R.drawable.baby),
-                contentDescription = null,
+                painter = painterResource(id = imageRes),
+                contentDescription = title,
                 modifier = Modifier.fillMaxWidth()
                     .height(120.dp),
                 contentScale = ContentScale.Crop
             )
 
-            Text("Teddy Bear", fontWeight = FontWeight.Bold)
-            Text("$250", fontWeight = FontWeight.Bold)
+            Text(
+                text = title,
+                style = AppTypography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = AppColors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+
+            Text(
+                text = price,
+                style = AppTypography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = AppColors.onSurface,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
         }
     }
 }

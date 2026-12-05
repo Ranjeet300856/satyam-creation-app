@@ -1,11 +1,8 @@
 package com.satyamcreation.app.presentation.home
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.res.painterResource
@@ -30,13 +27,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -52,15 +45,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
 import com.satyamcreation.app.presentation.common.BottomBar
+import com.satyamcreation.app.presentation.common.ProductCard
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 
@@ -418,7 +410,7 @@ fun LazyListScope.newArrivalsSection(
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            NewArrivalCard(
+            ProductCard(
                 imageRes = R.drawable.tedy,
                 title = "Teddy Bear and Gifts",
                 price = "₹500",
@@ -426,7 +418,8 @@ fun LazyListScope.newArrivalsSection(
                 onCardClick = onCardClick,
                 onFavoriteClick = { onFavoriteClick() }
             )
-            NewArrivalCard(
+
+            ProductCard(
                 imageRes = R.drawable.tedy,
                 title = "Teddy Bear and Gifts",
                 price = "₹500",
@@ -434,100 +427,6 @@ fun LazyListScope.newArrivalsSection(
                 onCardClick = onCardClick,
                 onFavoriteClick = { onFavoriteClick() }
             )
-        }
-    }
-}
-
-@Composable
-fun NewArrivalCard(
-    @DrawableRes imageRes: Int,
-    title: String,
-    price: String,
-    modifier: Modifier = Modifier,
-    isFavorite: Boolean = false,
-    onCardClick: () -> Unit,
-    onFavoriteClick: () -> Unit = {}
-) {
-    Card(
-        onClick = { onCardClick() },
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = AppColors.surface
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        ),
-        border = BorderStroke(1.dp, color = AppColors.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Image(
-                painter = painterResource(id = imageRes),
-                contentDescription = title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, color = AppColors.outlineVariant, shape = RoundedCornerShape(10.dp)),
-                contentScale = ContentScale.Crop
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = title,
-                    modifier = Modifier.weight(1f),
-                    style = AppTypography.titleSmall,
-                    color = AppColors.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Icon(
-                    imageVector = if(isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = "Add to Wishlist",
-                    tint = if(isFavorite) AppColors.error else AppColors.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .clickable { onFavoriteClick() }
-                        .padding(2.dp)
-                )
-            }
-
-            Text(
-                text = price,
-                style = AppTypography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.onSurface
-            )
-
-            Button(
-                onClick = { onCardClick() },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.primary,
-                    contentColor = AppColors.onPrimary
-                )
-            ) {
-                Text(
-                    text = "View Details",
-                    style = AppTypography.labelLarge,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }
