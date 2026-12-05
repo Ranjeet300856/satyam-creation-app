@@ -1,4 +1,4 @@
-package com.satyamcreation.app.category
+package com.satyamcreation.app.presentation.searchproduct
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,15 +10,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.satyamcreation.app.common.BottomBar
+import com.satyamcreation.app.presentation.common.BottomBar
 
 @Composable
-fun CategoryScreen(onBackClick: () -> Boolean, onTabSelected: (Int) -> Unit) {
+fun SearchProductScreen(onBackClick: () -> Boolean, onTabSelected: (Int) -> Unit) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             BottomBar(
-                selectedIndex = 2,
+                selectedIndex = 1,
                 onItemSelected = onTabSelected
             )
         }
@@ -31,7 +31,7 @@ fun CategoryScreen(onBackClick: () -> Boolean, onTabSelected: (Int) -> Unit) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Category Screen",
+                text = "Search Screen",
                 fontWeight = FontWeight.Bold
             )
         }

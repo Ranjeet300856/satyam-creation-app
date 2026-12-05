@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.satyamcreation.app.navigation.AppNavGraph
+import com.satyamcreation.app.presentation.navigation.AppNavGraph
 import com.satyamcreation.app.ui.theme.SatyamCreationTheme
 
 class MainActivity : ComponentActivity() {

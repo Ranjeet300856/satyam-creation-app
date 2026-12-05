@@ -1,4 +1,4 @@
-package com.satyamcreation.app.navigation
+package com.satyamcreation.app.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,14 +9,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.satyamcreation.app.category.CategoryScreen
-import com.satyamcreation.app.home.HomeScreen
-import com.satyamcreation.app.notification.NotificationScreen
-import com.satyamcreation.app.productdetail.ProductDetailScreen
-import com.satyamcreation.app.productlist.ProductListingScreen
-import com.satyamcreation.app.profile.ProfileScreen
-import com.satyamcreation.app.searchproduct.SearchProductScreen
-import com.satyamcreation.app.wishlist.WishlistScreen
+import com.satyamcreation.app.presentation.category.CategoryScreen
+import com.satyamcreation.app.presentation.home.HomeScreen
+import com.satyamcreation.app.presentation.notification.NotificationScreen
+import com.satyamcreation.app.presentation.productdetail.ProductDetailScreen
+import com.satyamcreation.app.presentation.productlist.ProductListingScreen
+import com.satyamcreation.app.presentation.profile.ProfileScreen
+import com.satyamcreation.app.presentation.searchproduct.SearchProductScreen
+import com.satyamcreation.app.presentation.wishlist.WishlistScreen
 
 @Composable
 fun AppNavGraph(

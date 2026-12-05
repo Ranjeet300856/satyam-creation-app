@@ -1,4 +1,4 @@
-package com.satyamcreation.app.productdetail
+package com.satyamcreation.app.presentation.productdetail
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
 
-import com.satyamcreation.app.home.BannerSlider
+import com.satyamcreation.app.presentation.home.BannerSlider
 
 
 @Composable

@@ -1,4 +1,4 @@
-package com.satyamcreation.app.productlist
+package com.satyamcreation.app.presentation.productlist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satyamcreation.app.R
-import com.satyamcreation.app.home.NewArrivalCard
+import com.satyamcreation.app.presentation.home.NewArrivalCard
 
 @Composable
 fun ProductListingScreen(

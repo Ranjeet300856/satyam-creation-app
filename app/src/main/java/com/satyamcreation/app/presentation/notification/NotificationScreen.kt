@@ -1,4 +1,4 @@
-package com.satyamcreation.app.searchproduct
+package com.satyamcreation.app.presentation.notification
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,20 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.satyamcreation.app.common.BottomBar
 
 @Composable
-fun SearchProductScreen(onBackClick: () -> Boolean, onTabSelected: (Int) -> Unit) {
+fun NotificationScreen(onBackClick: () -> Boolean) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            BottomBar(
-                selectedIndex = 1,
-                onItemSelected = onTabSelected
-            )
-        }
     ) {
-        innerPadding ->
+            innerPadding ->
         Column(
             modifier = Modifier.padding(innerPadding)
                 .fillMaxSize(),
@@ -32,9 +25,13 @@ fun SearchProductScreen(onBackClick: () -> Boolean, onTabSelected: (Int) -> Unit
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Search Screen",
+                text = "Notification Screen",
                 fontWeight = FontWeight.Bold
             )
+
+            Button(onClick = { onBackClick() }) {
+                Text("Back")
+            }
         }
     }
 }

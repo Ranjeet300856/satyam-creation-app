@@ -1,4 +1,4 @@
-package com.satyamcreation.app.common
+package com.satyamcreation.app.presentation.common
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

@@ -1,4 +1,4 @@
-package com.satyamcreation.app.navigation
+package com.satyamcreation.app.presentation.navigation
 
 sealed class AppRoutes(
     val route: String,
