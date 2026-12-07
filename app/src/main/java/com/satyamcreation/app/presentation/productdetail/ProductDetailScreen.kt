@@ -62,13 +62,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
-import com.satyamcreation.app.presentation.home.BannerSlider
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.firestore
 import com.satyamcreation.app.presentation.common.ImageSlider
-
 @Composable
 fun ProductDetailScreen(
     onBackClick: () -> Unit,

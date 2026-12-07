@@ -217,27 +217,6 @@ fun SearchBarPlaceholder(
 }
 
 @Composable
-private fun Banner(
-    banner: Int,
-    onProductCategoryClick: (String) -> Unit
-) {
-    Card(
-        onClick = { onProductCategoryClick("") },
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(16.9f / 9f),
-        shape = RoundedCornerShape(15.dp)
-    ) {
-        Image(
-            painter = painterResource(id = banner),
-            contentDescription = "Banner Image",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-    }
-}
-
-@Composable
 fun ProductCategory(
     onViewAllClick: () -> Unit,
     onProductCategoryClick: (String) -> Unit,
