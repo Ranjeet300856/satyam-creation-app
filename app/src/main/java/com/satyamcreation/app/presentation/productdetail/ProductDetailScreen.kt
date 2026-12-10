@@ -1,6 +1,6 @@
 package com.satyamcreation.app.presentation.productdetail
 
-import androidx.annotation.DrawableRes
+import  androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -65,11 +65,12 @@ import com.satyamcreation.app.R
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.firestore
+import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.ImageSlider
+import com.satyamcreation.app.presentation.common.ProductViewModel
+
 @Composable
 fun ProductDetailScreen(
     onBackClick: () -> Unit,
@@ -77,7 +78,8 @@ fun ProductDetailScreen(
     modifier: Modifier = Modifier,
     onShareClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
-    onEnquireClick: () -> Unit = {}
+    onEnquireClick: () -> Unit = {},
+    productViewModel: ProductViewModel
 ) {
     val productImages = remember {
         listOf(
@@ -206,6 +208,7 @@ private fun ProductDetailScreenTopBar(
         )
     }
 }
+
 @Composable
 private fun ProductDetailScreenBottomBar(
     onEnquireClick: () -> Unit,
@@ -313,7 +316,7 @@ private fun ProductInfo(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = title,
+            text = "Teddy Bear",
             style = AppTypography.titleLarge,
             color = AppColors.onBackground,
             maxLines = 2,
@@ -331,7 +334,7 @@ private fun ProductInfo(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = sellingPrice,
+                    text = "$500",
                     style = AppTypography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = AppColors.onBackground,
@@ -341,7 +344,7 @@ private fun ProductInfo(
 
                 if(discountText.isNotBlank()) {
                     Text(
-                        text = discountText,
+                        text = "50%",
                         style = AppTypography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = AppColors.onPrimary,
@@ -378,7 +381,7 @@ private fun ProductInfo(
 
         if(mrpPrice.isNotBlank()) {
             Text(
-                text = "M.R.P. $mrpPrice",
+                text = "M.R.P. $1000",
                 style = AppTypography.bodyMedium,
                 textDecoration = TextDecoration.LineThrough,
                 color = AppColors.onSurfaceVariant

@@ -5,11 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.satyamcreation.app.presentation.category.CategoryScreen
+import com.satyamcreation.app.presentation.common.ProductViewModel
 import com.satyamcreation.app.presentation.home.HomeScreen
 import com.satyamcreation.app.presentation.notification.NotificationScreen
 import com.satyamcreation.app.presentation.productdetail.ProductDetailScreen
@@ -22,6 +24,7 @@ import com.satyamcreation.app.presentation.wishlist.WishlistScreen
 fun AppNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
+    val productViewModel: ProductViewModel = viewModel()
     var categoryName by rememberSaveable {
         mutableStateOf("")
     }
@@ -58,7 +61,8 @@ fun AppNavGraph(
                 onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
                 onSearchClick = { onTabSelected(1) },
                 onMenuClick = {},
-                onNotificationClick = { navController.navigate(AppRoutes.Notification.route) }
+                onNotificationClick = { navController.navigate(AppRoutes.Notification.route) },
+                productViewModel = productViewModel
             )
         }
 
@@ -68,7 +72,8 @@ fun AppNavGraph(
                 onBackClick = { navController.popBackStack() },
                 categoryName = categoryName,
                 onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
-                onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) }
+                onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) },
+                productViewModel = productViewModel
             )
         }
 
@@ -76,7 +81,8 @@ fun AppNavGraph(
         composable(route = AppRoutes.ProductDetail.route) {
             ProductDetailScreen(
                 onBackClick = { navController.popBackStack() },
-                onRelatedProductClick = { navController.navigate(AppRoutes.ProductDetail.route) }
+                onRelatedProductClick = { navController.navigate(AppRoutes.ProductDetail.route) },
+                productViewModel = productViewModel
             )
         }
 

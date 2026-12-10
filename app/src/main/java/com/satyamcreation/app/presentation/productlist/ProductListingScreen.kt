@@ -1,6 +1,5 @@
 package com.satyamcreation.app.presentation.productlist
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
 import com.satyamcreation.app.presentation.common.ProductCard
+import com.satyamcreation.app.presentation.common.ProductViewModel
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 
@@ -35,7 +35,8 @@ fun ProductListingScreen(
     onSearchClick: () -> Unit,
     onCardClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onFavoriteClick: () -> Unit = {}
+    onFavoriteClick: () -> Unit = {},
+    productViewModel: ProductViewModel
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -62,13 +63,13 @@ fun ProductListingScreen(
                 count = 10,
                 key = { index -> "product_$index" }
             ) {
-                ProductCard(
-                    imageRes = R.drawable.tedy,
-                    title = "Teddy Bear and Gifts",
-                    price = "₹500",
-                    onCardClick = onCardClick,
-                    onFavoriteClick = onFavoriteClick
-                )
+                //ProductCard(
+                //    imageRes = R.drawable.tedy,
+                //    title = "Teddy Bear and Gifts",
+                //    price = "₹500",
+                //    onCardClick = onCardClick,
+                //    onFavoriteClick = onFavoriteClick,
+                //)
             }
         }
     }

@@ -3,6 +3,7 @@ package com.satyamcreation.app.presentation.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,9 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,11 +51,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
+import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.BottomBar
 import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductCard
+import com.satyamcreation.app.presentation.common.ProductViewModel
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
+import com.satyamcreation.app.util.Resource
 
 @Composable
 fun HomeScreen(
@@ -62,7 +70,9 @@ fun HomeScreen(
     onCardClick: () -> Unit,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    productViewModel: ProductViewModel
 ) {
+    val productsState by productViewModel.productsState.collectAsState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -118,7 +128,10 @@ fun HomeScreen(
                 )
             }
 
-            newArrivalsSection(onCardClick = onCardClick)
+            newArrivalsSection(
+                onCardClick = onCardClick,
+                productsState = productsState
+            )
         }
     }
 }
@@ -316,7 +329,8 @@ private fun CategoryCard(
 
 fun LazyListScope.newArrivalsSection(
     onCardClick: () -> Unit,
-    onFavoriteClick: () -> Unit = {}
+    onFavoriteClick: () -> Unit = {},
+    productsState: Resource<List<Product>>
 ) {
     item(key = "new_arrivals_header") {
         Text(
@@ -329,32 +343,96 @@ fun LazyListScope.newArrivalsSection(
         )
     }
 
-    items(
-        count = 10,
-        key = { rowIndex -> "new_arrival_row_$rowIndex" }
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ProductCard(
-                imageRes = R.drawable.tedy,
-                title = "Teddy Bear and Gifts",
-                price = "₹500",
-                modifier = Modifier.weight(1f),
-                onCardClick = onCardClick,
-                onFavoriteClick = { onFavoriteClick() }
-            )
+    when(productsState) {
+        is Resource.Loading -> {
+            item(key = "new_arrivals_loading") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
 
-            ProductCard(
-                imageRes = R.drawable.tedy,
-                title = "Teddy Bear and Gifts",
-                price = "₹500",
-                modifier = Modifier.weight(1f),
-                onCardClick = onCardClick,
-                onFavoriteClick = { onFavoriteClick() }
-            )
+        is Resource.Success -> {
+            val products = productsState.data ?: emptyList()
+            if (products.isEmpty()) {
+                item(key = "new_arrivals_empty") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(150.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No products available",
+                            style = AppTypography.bodyMedium,
+                            color = AppColors.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                val rows = products.chunked(2)
+                items(
+                    items = rows,
+                    key = { rowProducts -> "row_${rowProducts.first().id}" }
+                ) { rowProducts ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val firstProduct = rowProducts[0]
+                        ProductCard(
+                            thumbnail = firstProduct.thumbnail,
+                            title = firstProduct.name,
+                            price = "₹%.0f".format(firstProduct.finalPrice),
+                            modifier = Modifier.weight(1f),
+                            onCardClick = onCardClick,
+                            onFavoriteClick = onFavoriteClick
+                        )
+
+                        if (rowProducts.size > 1) {
+                            val secondProduct = rowProducts[1]
+                            ProductCard(
+                                thumbnail = secondProduct.thumbnail,
+                                title = secondProduct.name,
+                                price = "₹%.0f".format(secondProduct.finalPrice),
+                                modifier = Modifier.weight(1f),
+                                onCardClick = onCardClick,
+                                onFavoriteClick = onFavoriteClick
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        is Resource.Error -> {
+            item(key = "new_arrivals_error") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = productsState.message ?: "Failed to load products",
+                        style = AppTypography.bodyMedium,
+                        color = AppColors.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(onClick = {}) {
+                        Text(text = "Retry")
+                    }
+                }
+            }
         }
     }
 }

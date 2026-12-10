@@ -1,0 +1,57 @@
+package com.satyamcreation.app.data.repository
+
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.satyamcreation.app.data.model.Product
+import com.satyamcreation.app.util.Resource
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+
+class ProductRepository(
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+) {
+    private val productCollection = firestore.collection("products")
+
+    fun getAllProducts(): Flow<Resource<List<Product>>> = callbackFlow {
+        trySend(Resource.Loading())
+
+        val listener = productCollection.orderBy("createdAt", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+            if(error != null) {
+                trySend(Resource.Error(error.localizedMessage ?: "Had trouble loading the products!"))
+                return@addSnapshotListener
+            }
+
+            if(snapshot != null) {
+                val productList = snapshot.documents.mapNotNull { document ->
+                    document.toObject(Product::class.java)?.copy(id = document.id)
+                }
+                trySend(Resource.Success(productList))
+            }
+        }
+
+        awaitClose { listener.remove() }
+    }
+
+    fun getProductById(productId: String): Flow<Resource<Product>> = callbackFlow {
+        trySend(Resource.Loading())
+
+        val listener = productCollection.document(productId)
+            .addSnapshotListener { document, error ->
+                if(error != null) {
+                    trySend(Resource.Error(error.localizedMessage ?: "Had trouble loading the products!"))
+                    return@addSnapshotListener
+                }
+
+                val product = document?.toObject(Product::class.java)?.copy(id = document.id)
+                if(document != null && document.exists() && product != null) {
+                    trySend(Resource.Success(product))
+                } else {
+                    trySend(Resource.Error("Product Not Found!"))
+                }
+            }
+
+        awaitClose { listener.remove() }
+    }
+}
