@@ -2,7 +2,6 @@ package com.satyamcreation.app.presentation.common
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,21 +24,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.satyamcreation.app.ui.theme.AppColors
 
 @Composable
 fun ImageSlider(
-    images: List<Int>,
-    onImageClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    aspectRatio: Float = 16f / 9f
+    aspectRatio: Float = 16f / 9f,
+    bannersImages: List<String>
 ) {
-    if (images.isEmpty()) return
-
-    val pagerState = rememberPagerState(pageCount = { images.size })
-
+    if(bannersImages.isEmpty()) return
+    val pagerState = rememberPagerState(pageCount = { bannersImages.size } )
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -49,13 +45,12 @@ fun ImageSlider(
             key = { page -> page }
         ) { page ->
             Banner(
-                banner = images[page],
-                onImageClick = { onImageClick(page) },
+                banner = bannersImages[page],
                 modifier = Modifier.aspectRatio(aspectRatio)
             )
         }
 
-        if (images.size > 1) {
+        if (bannersImages.size > 1) {
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -68,7 +63,7 @@ fun ImageSlider(
                 ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                repeat(images.size) { index ->
+                repeat(bannersImages.size) { index ->
                     val isSelected = pagerState.currentPage == index
                     val dotSize by animateDpAsState(
                         targetValue = if (isSelected) 10.dp else 6.dp,
@@ -95,23 +90,21 @@ fun ImageSlider(
 
 @Composable
 private fun Banner(
-    banner: Int,
-    onImageClick: () -> Unit,
+    banner: String,
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onImageClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(15.dp),
         colors = CardDefaults.cardColors(
             containerColor = AppColors.surfaceVariant
         )
     ) {
-        Image(
-            painter = painterResource(id = banner),
+        AsyncImage(
+            model = banner,
             contentDescription = "Banner Image",
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Fit
         )
     }
 }

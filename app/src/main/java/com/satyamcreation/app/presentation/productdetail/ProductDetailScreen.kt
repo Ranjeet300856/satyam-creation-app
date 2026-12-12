@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -65,11 +67,12 @@ import com.satyamcreation.app.R
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
-import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductViewModel
+import com.satyamcreation.app.util.Resource
 
 @Composable
 fun ProductDetailScreen(
@@ -79,16 +82,13 @@ fun ProductDetailScreen(
     onShareClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
     onEnquireClick: () -> Unit = {},
-    productViewModel: ProductViewModel
+    productId: String,
+    productViewModel: ProductViewModel,
 ) {
-    val productImages = remember {
-        listOf(
-            R.drawable.baby,
-            R.drawable.tedy,
-            R.drawable.baby,
-            R.drawable.tedy
-        )
+    LaunchedEffect(productId) {
+        productViewModel.fetchProductById(productId)
     }
+    val productState by productViewModel.productDetailState.collectAsState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -102,51 +102,97 @@ fun ProductDetailScreen(
         },
 
         bottomBar = {
-            ProductDetailScreenBottomBar(
-                onEnquireClick = onEnquireClick,
-                onFavoriteClick = onFavoriteClick
-            )
+            if(productState is Resource.Success) {
+                ProductDetailScreenBottomBar(
+                    onEnquireClick = onEnquireClick,
+                    onFavoriteClick = onFavoriteClick
+                )
+            }
         }
-    ) {
-        innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item(key = "product_image") {
-                ImageSlider(
-                    images = productImages,
-                    onImageClick = {},
-                    aspectRatio = 1f,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
+    ) { innerPadding ->
+
+        when(productState) {
+            is Resource.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = AppColors.primary)
+                }
             }
 
-            item(key = "product_details") {
-                ProductInfo(
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
+            is Resource.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = productState.message ?: "Error!",
+                        style = AppTypography.bodyMedium,
+                        color = AppColors.error
+                    )
+                }
             }
 
-            item(key = "product_description") {
-                ProductDescription(
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
+            is Resource.Success -> {
+                val product = productState.data
+                if(product != null) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item(key = "product_image") {
+                            ImageSlider(
+                                bannersImages = product.images,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                aspectRatio = 1f,
+                            )
+                        }
 
-            item(key = "product_specification") {
-                ProductSpecification(
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
+                        item(key = "product_details") {
+                            ProductInfo(
+                                productName = product.productName,
+                                sellingPrice = product.sellingPrice,
+                                mrpPrice = product.mrpPrice,
+                                discountPercentage = product.discountPercentage,
+                                isInStock = product.inStock,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
 
-            item(key = "related_product") {
-                RelatedProduct(
-                    onProductClick = onRelatedProductClick
-                )
+                        item(key = "product_description") {
+                            ProductDescription(
+                                description = product.description,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+
+                        item(key = "product_specification") {
+                            ProductSpecification(
+                                material = product.material,
+                                color = product.color,
+                                size = product.size,
+                                weight = product.weight,
+                                idealFor = product.idealFor,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+
+                        item(key = "related_product") {
+                            RelatedProduct(
+                                onProductClick = onRelatedProductClick
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -305,18 +351,18 @@ private fun ProductDetailScreenBottomBar(
 @Composable
 private fun ProductInfo(
     modifier: Modifier = Modifier,
-    title: String = "Teddy Bear",
-    sellingPrice: String = "₹500",
-    mrpPrice: String = "₹1000",
-    discountText: String = "50% OFF",
-    isInStock: Boolean = true
+    productName: String,
+    sellingPrice: Double,
+    mrpPrice: Double,
+    discountPercentage: Double,
+    isInStock: Boolean
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Teddy Bear",
+            text = productName,
             style = AppTypography.titleLarge,
             color = AppColors.onBackground,
             maxLines = 2,
@@ -334,7 +380,7 @@ private fun ProductInfo(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "$500",
+                    text = "₹%.0f".format(sellingPrice),
                     style = AppTypography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = AppColors.onBackground,
@@ -342,22 +388,21 @@ private fun ProductInfo(
                     softWrap = false
                 )
 
-                if(discountText.isNotBlank()) {
-                    Text(
-                        text = "50%",
-                        style = AppTypography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = AppColors.onPrimary,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .background(
-                                color = AppColors.primary,
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
+
+                Text(
+                    text = "%.0f%%".format(discountPercentage),
+                    style = AppTypography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.onPrimary,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier
+                        .background(
+                            color = AppColors.primary,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
 
             val stockBgColor = if(isInStock) Color(0xFFC8E6C9) else AppColors.error.copy(alpha = 0.12f)
@@ -379,21 +424,19 @@ private fun ProductInfo(
             )
         }
 
-        if(mrpPrice.isNotBlank()) {
-            Text(
-                text = "M.R.P. $1000",
-                style = AppTypography.bodyMedium,
-                textDecoration = TextDecoration.LineThrough,
-                color = AppColors.onSurfaceVariant
-            )
-        }
+        Text(
+            text = "M.R.P. ₹%.0f".format(mrpPrice),
+            style = AppTypography.bodyMedium,
+            textDecoration = TextDecoration.LineThrough,
+            color = AppColors.onSurfaceVariant
+        )
     }
 }
 
 @Composable
 private fun ProductDescription(
     modifier: Modifier = Modifier,
-    description: String = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged."
+    description: String
 ) {
     if(description.isBlank()) return
     var expanded by remember { mutableStateOf(false) }
@@ -411,7 +454,8 @@ private fun ProductDescription(
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(16.dp)
                 .animateContentSize()
         ) {
@@ -478,15 +522,19 @@ data class SpecificationData( // This is a Part Time Helper Class
 @Composable
 private fun ProductSpecification(
     modifier: Modifier = Modifier,
-    specifications: List<SpecificationData> = listOf(
-        SpecificationData(Icons.Default.Layers, "Material", "Soft Plush Fabric"),
-        SpecificationData(Icons.Default.ColorLens, "Color", "Cream & Red"),
-        SpecificationData(Icons.Default.Straighten, "Size", "12 Inches (30 CM)"),
-        SpecificationData(Icons.Default.Scale, "Weight", "350g"),
-        SpecificationData(Icons.Default.CardGiftcard, "Ideal For", "Gift and Decoration")
-    )
+    material: String,
+    color: String,
+    size: String,
+    weight: String,
+    idealFor: String
 ) {
-    if(specifications.isEmpty()) return
+    val specifications: List<SpecificationData> = listOf(
+        SpecificationData(Icons.Default.Layers, "Material", material),
+        SpecificationData(Icons.Default.ColorLens, "Color", color),
+        SpecificationData(Icons.Default.Straighten, "Size", size),
+        SpecificationData(Icons.Default.Scale, "Weight", weight),
+        SpecificationData(Icons.Default.CardGiftcard, "Ideal For", idealFor)
+    )
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -599,7 +647,8 @@ private fun RelatedProduct(
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -658,7 +707,8 @@ private fun RelatedCard(
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -666,7 +716,8 @@ private fun RelatedCard(
             Image(
                 painter = painterResource(id = imageRes),
                 contentDescription = title,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .height(120.dp),
                 contentScale = ContentScale.Crop
             )

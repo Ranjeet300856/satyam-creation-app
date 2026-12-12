@@ -2,6 +2,8 @@ package com.satyamcreation.app.presentation.common
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.satyamcreation.app.data.model.Banner
+import com.satyamcreation.app.data.model.Category
 import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.data.repository.ProductRepository
 import com.satyamcreation.app.util.Resource
@@ -21,10 +23,30 @@ class ProductViewModel(
     private val _productDetailState = MutableStateFlow<Resource<Product>>(Resource.Loading())
     val productDetailState: StateFlow<Resource<Product>> = _productDetailState.asStateFlow()
 
+    private val _bannersState = MutableStateFlow<Resource<List<Banner>>>(Resource.Loading())
+    val bannersState: StateFlow<Resource<List<Banner>>> = _bannersState.asStateFlow()
+
+    private val _categoriesState = MutableStateFlow<Resource<List<Category>>>(Resource.Loading())
+    val categoriesState: StateFlow<Resource<List<Category>>> = _categoriesState.asStateFlow()
+
     private var productDetailJob: Job? = null
 
     init {
+        fetchAllBanners()
+        fetchAllCategories()
         fetchAllProducts()
+    }
+
+    private fun fetchAllBanners() {
+        viewModelScope.launch {
+            productRepository.getBanners().collect { _bannersState.value = it }
+        }
+    }
+
+    private fun fetchAllCategories() {
+        viewModelScope.launch {
+            productRepository.getCategories().collect { _categoriesState.value = it }
+        }
     }
 
     fun fetchAllProducts() {

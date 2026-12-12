@@ -9,6 +9,10 @@ sealed class AppRoutes(
     data object Wishlist : AppRoutes("wishlist")
     data object Profile : AppRoutes("profile")
     data object ProductListing : AppRoutes("product_listing")
-    data object ProductDetail : AppRoutes("product_detail")
+    data object ProductDetail : AppRoutes("product_detail/{productId}") {
+        fun createRoute(productId: String): String {
+            return "product_detail/$productId"
+        }
+    }
     data object Notification : AppRoutes("notification")
 }

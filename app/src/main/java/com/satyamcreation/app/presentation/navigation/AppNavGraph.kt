@@ -7,9 +7,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.satyamcreation.app.presentation.category.CategoryScreen
 import com.satyamcreation.app.presentation.common.ProductViewModel
 import com.satyamcreation.app.presentation.home.HomeScreen
@@ -50,7 +52,7 @@ fun AppNavGraph(
         startDestination = AppRoutes.Home.route,
     ) {
         //Home Screen Destination
-        composable(route = AppRoutes.Home.route,) {
+        composable(route = AppRoutes.Home.route) {
             HomeScreen(
                 onTabSelected = onTabSelected,
                 onProductCategoryClick = { title ->
@@ -58,7 +60,10 @@ fun AppNavGraph(
                     navController.navigate(AppRoutes.ProductListing.route)
                 },
                 onViewAllClick = { navController.navigate(AppRoutes.Category.route) },
-                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
+                onCardClick = { productId ->
+                    navController.navigate(AppRoutes.ProductDetail.createRoute(productId))
+                },
+
                 onSearchClick = { onTabSelected(1) },
                 onMenuClick = {},
                 onNotificationClick = { navController.navigate(AppRoutes.Notification.route) },
@@ -78,8 +83,17 @@ fun AppNavGraph(
         }
 
         //Product Detail Screen Destination
-        composable(route = AppRoutes.ProductDetail.route) {
+        composable(
+            route = AppRoutes.ProductDetail.route,
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId") ?: ""
             ProductDetailScreen(
+                productId = productId,
                 onBackClick = { navController.popBackStack() },
                 onRelatedProductClick = { navController.navigate(AppRoutes.ProductDetail.route) },
                 productViewModel = productViewModel

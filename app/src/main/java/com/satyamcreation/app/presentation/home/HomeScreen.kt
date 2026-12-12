@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.satyamcreation.app.R
+import com.satyamcreation.app.data.model.Banner
 import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.BottomBar
 import com.satyamcreation.app.presentation.common.ImageSlider
@@ -67,11 +68,13 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onProductCategoryClick: (String) -> Unit,
     onViewAllClick: () -> Unit,
-    onCardClick: () -> Unit,
+    onCardClick: (String) -> Unit,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     productViewModel: ProductViewModel
 ) {
+    val bannersState by productViewModel.bannersState.collectAsState()
+    val categoriesState by productViewModel.categoriesState.collectAsState()
     val productsState by productViewModel.productsState.collectAsState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -107,16 +110,8 @@ fun HomeScreen(
             }
 
             item(key = "banner_slider") {
-                ImageSlider(
-                    images = remember {
-                        listOf(
-                            R.drawable.banner1,
-                            R.drawable.banner2,
-                            R.drawable.banner3,
-                            R.drawable.banner4
-                        )
-                    },
-                    onImageClick = {},
+                ImageSliderHome(
+                    bannersState = bannersState,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -230,6 +225,32 @@ fun SearchBarPlaceholder(
 }
 
 @Composable
+fun ImageSliderHome(
+    bannersState: Resource<List<Banner>>,
+    modifier: Modifier = Modifier
+) {
+    when(bannersState) {
+        is Resource.Loading -> {
+            Box(
+                modifier = modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
+        is Resource.Success -> {
+            ImageSlider(
+                bannersImages = bannersState.data?.map { it.bannerImage } ?: emptyList(),
+                modifier = modifier
+            )
+        }
+
+        is Resource.Error -> {}
+    }
+}
+
+@Composable
 fun ProductCategory(
     onViewAllClick: () -> Unit,
     onProductCategoryClick: (String) -> Unit,
@@ -328,7 +349,7 @@ private fun CategoryCard(
 }
 
 fun LazyListScope.newArrivalsSection(
-    onCardClick: () -> Unit,
+    onCardClick: (String) -> Unit,
     onFavoriteClick: () -> Unit = {},
     productsState: Resource<List<Product>>
 ) {
@@ -378,7 +399,7 @@ fun LazyListScope.newArrivalsSection(
                 val rows = products.chunked(2)
                 items(
                     items = rows,
-                    key = { rowProducts -> "row_${rowProducts.first().id}" }
+                    key = { rowProducts -> "row_${rowProducts.first().productId}" }
                 ) { rowProducts ->
                     Row(
                         modifier = Modifier
@@ -388,9 +409,10 @@ fun LazyListScope.newArrivalsSection(
                     ) {
                         val firstProduct = rowProducts[0]
                         ProductCard(
+                            productId = firstProduct.productId,
+                            productName = firstProduct.productName,
+                            sellingPrice = "₹%.0f".format(firstProduct.sellingPrice),
                             thumbnail = firstProduct.thumbnail,
-                            title = firstProduct.name,
-                            price = "₹%.0f".format(firstProduct.finalPrice),
                             modifier = Modifier.weight(1f),
                             onCardClick = onCardClick,
                             onFavoriteClick = onFavoriteClick
@@ -399,12 +421,13 @@ fun LazyListScope.newArrivalsSection(
                         if (rowProducts.size > 1) {
                             val secondProduct = rowProducts[1]
                             ProductCard(
+                                productId = secondProduct.productId,
+                                productName = secondProduct.productName,
+                                sellingPrice = "₹%.0f".format(secondProduct.sellingPrice),
                                 thumbnail = secondProduct.thumbnail,
-                                title = secondProduct.name,
-                                price = "₹%.0f".format(secondProduct.finalPrice),
                                 modifier = Modifier.weight(1f),
                                 onCardClick = onCardClick,
-                                onFavoriteClick = onFavoriteClick
+                                onFavoriteClick = onFavoriteClick,
                             )
                         } else {
                             Spacer(modifier = Modifier.weight(1f))
