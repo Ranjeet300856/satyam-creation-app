@@ -1,16 +1,17 @@
 package com.satyamcreation.app.presentation.productdetail
 
-import  androidx.annotation.DrawableRes
+import android.annotation.SuppressLint
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -58,18 +60,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.satyamcreation.app.R
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import coil.compose.AsyncImage
+import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductViewModel
 import com.satyamcreation.app.util.Resource
@@ -77,7 +82,7 @@ import com.satyamcreation.app.util.Resource
 @Composable
 fun ProductDetailScreen(
     onBackClick: () -> Unit,
-    onRelatedProductClick: () -> Unit,
+    onRelatedProductClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     onShareClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
@@ -89,6 +94,7 @@ fun ProductDetailScreen(
         productViewModel.fetchProductById(productId)
     }
     val productState by productViewModel.productDetailState.collectAsState()
+    val categoryProductsState by productViewModel.categoryProductsState.collectAsState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -142,6 +148,12 @@ fun ProductDetailScreen(
             is Resource.Success -> {
                 val product = productState.data
                 if(product != null) {
+                    LaunchedEffect(product.categoryId) {
+                        if (product.categoryId.isNotBlank()) {
+                            productViewModel.fetchProductsByCategory(product.categoryId)
+                        }
+                    }
+
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
@@ -188,6 +200,8 @@ fun ProductDetailScreen(
 
                         item(key = "related_product") {
                             RelatedProduct(
+                                relatedProductsState = categoryProductsState,
+                                currentProductId = product.productId,
                                 onProductClick = onRelatedProductClick
                             )
                         }
@@ -640,107 +654,137 @@ private fun SpecificationItem(
 
 @Composable
 private fun RelatedProduct(
-    onProductClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onProductClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    relatedProductsState: Resource<List<Product>>,
+    currentProductId: String
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.CardGiftcard,
-                contentDescription = null,
-                tint = AppColors.onSurface,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Related Products",
-                style = AppTypography.titleMedium,
-                color = AppColors.onSurface
-            )
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(
-                count = 10,
-                key = { rowIndex -> "related_product_row_$rowIndex" }
+    when(relatedProductsState) {
+        is Resource.Loading -> {}
+        is Resource.Error -> {}
+        is Resource.Success -> {
+            val relatedProducts = (relatedProductsState.data ?: emptyList())
+                .filter { it.productId != currentProductId }
+                .take(10)
+
+            if (relatedProducts.isEmpty()) return
+            Column(
+                modifier = modifier.fillMaxWidth()
             ) {
-                RelatedCard(onCardClick = onProductClick)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CardGiftcard,
+                        contentDescription = null,
+                        tint = AppColors.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Related Products",
+                        style = AppTypography.titleMedium,
+                        color = AppColors.onSurface
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(
+                        items = relatedProducts,
+                        key = { product -> "related_${product.productId}" }
+                    ) { product ->
+                        RelatedCard(
+                            productId = product.productId,
+                            thumbnail = product.thumbnail,
+                            title = product.productName,
+                            price = "₹%.0f".format(product.sellingPrice),
+                            onCardClick = onProductClick
+                        )
+                    }
+                }
             }
         }
     }
+
 }
 
+@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 private fun RelatedCard(
-    onCardClick: () -> Unit,
+    onCardClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    @DrawableRes imageRes: Int = R.drawable.baby,
     title: String = "Teddy Bear",
-    price: String = "₹250"
+    price: String = "₹250",
+    productId: String,
+    thumbnail: String
 ) {
-    Card(
-        onClick = { onCardClick() },
-        modifier = modifier.width(140.dp),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 2.dp
-        ),
-
-        colors = CardDefaults.cardColors(
-            containerColor = AppColors.surface
-        ),
-
-        border = BorderStroke(
-            width = 1.dp,
-            color = AppColors.outlineVariant
-        )
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val cardWidth = (screenWidth * 0.38f).coerceIn(130.dp, 165.dp)
+    Column(
+        modifier = modifier
+            .width(cardWidth)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onCardClick(productId) },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Card(
+            onClick = { onCardClick(productId) },
+            modifier = modifier.fillMaxWidth()
+                .aspectRatio(1f),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.elevatedCardElevation(
+                defaultElevation = 2.dp
+            ),
+
+            colors = CardDefaults.cardColors(
+                containerColor = AppColors.surface
+            ),
+
+            border = BorderStroke(
+                width = 1.dp,
+                color = AppColors.outlineVariant
+            )
         ) {
-            Image(
-                painter = painterResource(id = imageRes),
+            AsyncImage(
+                model = thumbnail,
                 contentDescription = title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-
-            Text(
-                text = title,
-                style = AppTypography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppColors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-
-            Text(
-                text = price,
-                style = AppTypography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.onSurface,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
         }
+
+        Text(
+            text = title,
+            style = AppTypography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = AppColors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp)
+        )
+
+        Text(
+            text = price,
+            style = AppTypography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = AppColors.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp)
+        )
     }
 }

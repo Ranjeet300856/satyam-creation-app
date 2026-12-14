@@ -68,7 +68,7 @@ fun ProductCard(
                     .aspectRatio(0.75f)
                     .clip(RoundedCornerShape(10.dp))
                     .border(1.dp, color = AppColors.outlineVariant, shape = RoundedCornerShape(10.dp)),
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.Crop
             )
 
             Row(
@@ -103,25 +103,6 @@ fun ProductCard(
                 fontWeight = FontWeight.Bold,
                 color = AppColors.onSurface
             )
-
-            //Button(
-            //    onClick = { onCardClick() },
-            //    modifier = Modifier.fillMaxWidth(),
-            //    shape = RoundedCornerShape(10.dp),
-            //    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
-            //    colors = ButtonDefaults.buttonColors(
-            //        containerColor = AppColors.primary,
-            //        contentColor = AppColors.onPrimary
-            //    )
-            //) {
-            //    Text(
-            //        text = "View Details",
-            //        style = AppTypography.labelLarge,
-            //        maxLines = 1,
-            //        softWrap = false,
-            //        overflow = TextOverflow.Ellipsis
-            //    )
-            //}
         }
     }
 }

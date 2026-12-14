@@ -77,7 +77,9 @@ fun AppNavGraph(
                 onBackClick = { navController.popBackStack() },
                 categoryId = categoryId,
                 categoryName = categoryName,
-                onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
+                onCardClick = { productId ->
+                    navController.navigate(AppRoutes.ProductDetail.createRoute(productId))
+                },
                 onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) },
                 productViewModel = productViewModel
             )
@@ -96,7 +98,9 @@ fun AppNavGraph(
             ProductDetailScreen(
                 productId = productId,
                 onBackClick = { navController.popBackStack() },
-                onRelatedProductClick = { navController.navigate(AppRoutes.ProductDetail.route) },
+                onRelatedProductClick = { clickedRelatedId ->
+                    navController.navigate(AppRoutes.ProductDetail.createRoute(clickedRelatedId))
+                },
                 productViewModel = productViewModel
             )
         }
