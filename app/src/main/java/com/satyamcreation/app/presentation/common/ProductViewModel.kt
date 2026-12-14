@@ -28,6 +28,8 @@ class ProductViewModel(
 
     private val _categoriesState = MutableStateFlow<Resource<List<Category>>>(Resource.Loading())
     val categoriesState: StateFlow<Resource<List<Category>>> = _categoriesState.asStateFlow()
+    private val _categoryProductsState = MutableStateFlow<Resource<List<Product>>>(Resource.Loading())
+    val categoryProductsState: StateFlow<Resource<List<Product>>> = _categoryProductsState.asStateFlow()
 
     private var productDetailJob: Job? = null
 
@@ -62,6 +64,14 @@ class ProductViewModel(
         productDetailJob = viewModelScope.launch {
             productRepository.getProductById(productId).collect { resource ->
                 _productDetailState.value = resource
+            }
+        }
+    }
+
+    fun fetchProductsByCategory(categoryId: String) {
+        viewModelScope.launch {
+            productRepository.getProductsByCategory(categoryId).collect { result ->
+                _categoryProductsState.value = result
             }
         }
     }

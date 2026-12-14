@@ -1,10 +1,8 @@
 package com.satyamcreation.app.presentation.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -50,8 +49,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.satyamcreation.app.R
+import coil.compose.AsyncImage
 import com.satyamcreation.app.data.model.Banner
+import com.satyamcreation.app.data.model.Category
 import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.BottomBar
 import com.satyamcreation.app.presentation.common.ImageSlider
@@ -66,7 +66,7 @@ fun HomeScreen(
     onMenuClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onProductCategoryClick: (String) -> Unit,
+    onProductCategoryClick: (String, String) -> Unit,
     onViewAllClick: () -> Unit,
     onCardClick: (String) -> Unit,
     onTabSelected: (Int) -> Unit,
@@ -118,6 +118,7 @@ fun HomeScreen(
 
             item(key = "product_category") {
                 ProductCategory(
+                    categoriesState = categoriesState,
                     onProductCategoryClick = onProductCategoryClick,
                     onViewAllClick = onViewAllClick
                 )
@@ -253,18 +254,10 @@ fun ImageSliderHome(
 @Composable
 fun ProductCategory(
     onViewAllClick: () -> Unit,
-    onProductCategoryClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onProductCategoryClick: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+    categoriesState: Resource<List<Category>>
 ) {
-    val categories = remember {
-        listOf(
-            R.drawable.toys to "Toys",
-            R.drawable.gifts to "Gifts",
-            R.drawable.photo_frame to "Photo Frame",
-            R.drawable.products to "Products"
-        )
-    }
-
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -294,56 +287,96 @@ fun ProductCategory(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
-        ) {
-            items(
-                items = categories,
-                key = { it.first }
-            ) { (imageRes, title) ->
-                CategoryCard(
-                    id = imageRes,
-                    description = "$title Category",
-                    onProductCategoryClick = { onProductCategoryClick(title) }
-                )
+        when(categoriesState) {
+            is Resource.Loading -> {
+                Box(
+                    modifier = modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
+
+            is Resource.Success -> {
+                val categories = categoriesState.data ?: emptyList()
+                if(categories.isEmpty()) return
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
+                ) {
+                    items(
+                        items = categories,
+                        key = { category -> category.categoryId }
+                    ) {
+                        CategoryCard(
+                            id = it.categoryId,
+                            name = it.categoryName,
+                            description = it.description,
+                            thumbnail = it.thumbnail,
+                            modifier = Modifier.weight(1f),
+                            onCategoryClick = onProductCategoryClick
+                        )
+                    }
+                }
+            }
+
+            is Resource.Error -> {}
         }
     }
 }
 
 @Composable
 private fun CategoryCard(
-    id: Int,
+    modifier: Modifier = Modifier,
+    id: String,
     description: String,
-    onProductCategoryClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    name: String,
+    thumbnail: String,
+    onCategoryClick: (String, String) -> Unit
 ) {
-    Card(
-        onClick = { onProductCategoryClick(description)},
+    Column(
         modifier = modifier
-            .width(130.dp)
-            .aspectRatio(1f),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 2.dp
-        ),
-
-        colors = CardDefaults.cardColors(
-            containerColor = AppColors.surface
-        ),
-
-        border = BorderStroke(
-            width = 1.dp,
-            color = AppColors.outlineVariant
-        )
+            .size(width = 130.dp, height = 150.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(id = id),
-            contentDescription = description,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+        Card(
+            onClick = {
+                onCategoryClick(id, name)
+            },
+            modifier = modifier
+                .width(130.dp)
+                .aspectRatio(1f),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.elevatedCardElevation(
+                defaultElevation = 2.dp
+            ),
+
+            colors = CardDefaults.cardColors(
+                containerColor = AppColors.surface
+            ),
+
+            border = BorderStroke(
+                width = 1.dp,
+                color = AppColors.outlineVariant
+            )
+        ) {
+            AsyncImage(
+                model = thumbnail,
+                contentDescription = description,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = name,
+            style = AppTypography.labelLarge,
+            color = AppColors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

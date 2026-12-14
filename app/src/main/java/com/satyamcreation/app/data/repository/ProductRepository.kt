@@ -101,4 +101,28 @@ class ProductRepository(
 
         awaitClose { listener.remove() }
     }
+
+    fun getProductsByCategory(categoryId: String): Flow<Resource<List<Product>>> = callbackFlow {
+        trySend(Resource.Loading())
+
+        val listener = productCollection
+            .whereEqualTo("categoryId", categoryId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(Resource.Error(error.localizedMessage ?: "Products load nahi ho paaye"))
+                    return@addSnapshotListener
+                }
+
+                if (snapshot != null) {
+                    val productList = snapshot.documents.mapNotNull { doc ->
+                        runCatching {
+                            doc.toObject(Product::class.java)?.copy(productId = doc.id)
+                        }.getOrNull()
+                    }
+                    trySend(Resource.Success(productList))
+                }
+            }
+
+        awaitClose { listener.remove() }
+    }
 }

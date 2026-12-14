@@ -1,10 +1,6 @@
 package com.satyamcreation.app.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -27,9 +23,6 @@ fun AppNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
     val productViewModel: ProductViewModel = viewModel()
-    var categoryName by rememberSaveable {
-        mutableStateOf("")
-    }
 
     val onTabSelected: (Int) -> Unit = { index ->
         val targetRoute = when(index) {
@@ -55,9 +48,8 @@ fun AppNavGraph(
         composable(route = AppRoutes.Home.route) {
             HomeScreen(
                 onTabSelected = onTabSelected,
-                onProductCategoryClick = { title ->
-                    categoryName = title
-                    navController.navigate(AppRoutes.ProductListing.route)
+                onProductCategoryClick = { categoryId, categoryName ->
+                    navController.navigate(AppRoutes.ProductListing.createRoute(categoryId, categoryName))
                 },
                 onViewAllClick = { navController.navigate(AppRoutes.Category.route) },
                 onCardClick = { productId ->
@@ -72,9 +64,18 @@ fun AppNavGraph(
         }
 
         //Product Listing Screen Destination
-        composable(route = AppRoutes.ProductListing.route) {
+        composable(
+            route = AppRoutes.ProductListing.route,
+            arguments = listOf(
+                navArgument("categoryId") { type = NavType.StringType },
+                navArgument("categoryName") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
+            val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "Products"
             ProductListingScreen(
                 onBackClick = { navController.popBackStack() },
+                categoryId = categoryId,
                 categoryName = categoryName,
                 onCardClick = { navController.navigate(AppRoutes.ProductDetail.route) },
                 onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) },

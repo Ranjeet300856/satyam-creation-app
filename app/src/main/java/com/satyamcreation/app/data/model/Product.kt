@@ -12,11 +12,12 @@ data class Product(
     val inStock: Boolean = false,
     val images: List<String> = emptyList(),
     val thumbnail: String = "",
-    val category: String = "",
     val material: String = "",
     val color: String = "",
     val size: String = "",
     val weight: String = "",
     val idealFor: String = "",
     val createdAt: Timestamp? = null,
+    val category: String = "",
+    val categoryId: String = ""
 )
