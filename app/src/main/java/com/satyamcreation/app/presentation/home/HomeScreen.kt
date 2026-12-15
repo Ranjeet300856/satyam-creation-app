@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,7 @@ import com.satyamcreation.app.presentation.common.BottomBar
 import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductCard
 import com.satyamcreation.app.presentation.common.ProductViewModel
+import com.satyamcreation.app.presentation.common.shimmerEffect
 import com.satyamcreation.app.ui.theme.AppColors
 import com.satyamcreation.app.ui.theme.AppTypography
 import com.satyamcreation.app.util.Resource
@@ -120,7 +122,8 @@ fun HomeScreen(
                 ProductCategory(
                     categoriesState = categoriesState,
                     onProductCategoryClick = onProductCategoryClick,
-                    onViewAllClick = onViewAllClick
+                    onViewAllClick = onViewAllClick,
+                    onRetry = { productViewModel.fetchAllCategories() }
                 )
             }
 
@@ -233,11 +236,11 @@ fun ImageSliderHome(
     when(bannersState) {
         is Resource.Loading -> {
             Box(
-                modifier = modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
+                modifier = modifier.fillMaxWidth()
+                    .aspectRatio(16f/ 9f)
+                    .clip(RoundedCornerShape(15.dp))
+                    .shimmerEffect()
+            )
         }
 
         is Resource.Success -> {
@@ -256,8 +259,13 @@ fun ProductCategory(
     onViewAllClick: () -> Unit,
     onProductCategoryClick: (String, String) -> Unit,
     modifier: Modifier = Modifier,
-    categoriesState: Resource<List<Category>>
+    categoriesState: Resource<List<Category>>,
+    onRetry: () -> Unit
 ) {
+    if(categoriesState is Resource.Success && categoriesState.data.isNullOrEmpty()) {
+        return
+    }
+
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -273,15 +281,17 @@ fun ProductCategory(
                 color = AppColors.onBackground
             )
 
-            TextButton(
-                onClick = { onViewAllClick() },
-                contentPadding = PaddingValues(horizontal = 4.dp)
-            ) {
-                Text(
-                    text = "View All",
-                    style = AppTypography.labelLarge,
-                    color = AppColors.primary
-                )
+            if(categoriesState is Resource.Success) {
+                TextButton(
+                    onClick = { onViewAllClick() },
+                    contentPadding = PaddingValues(horizontal = 4.dp)
+                ) {
+                    Text(
+                        text = "View All",
+                        style = AppTypography.labelLarge,
+                        color = AppColors.primary
+                    )
+                }
             }
         }
 
@@ -289,17 +299,19 @@ fun ProductCategory(
 
         when(categoriesState) {
             is Resource.Loading -> {
-                Box(
-                    modifier = modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    userScrollEnabled = false
                 ) {
-                    CircularProgressIndicator()
+                    items(4) {
+                        CategoryCardShimmer()
+                    }
                 }
             }
 
             is Resource.Success -> {
                 val categories = categoriesState.data ?: emptyList()
-                if(categories.isEmpty()) return
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -321,7 +333,42 @@ fun ProductCategory(
                 }
             }
 
-            is Resource.Error -> {}
+            is Resource.Error -> {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = AppColors.surfaceVariant.copy(alpha = 0.4f)
+                    ),
+                    border = BorderStroke(1.dp, AppColors.outlineVariant)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = categoriesState.message ?: "Category couldn't be loaded!",
+                            style = AppTypography.bodyMedium,
+                            color = AppColors.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        TextButton(onClick = onRetry) {
+                            Text(
+                                text = "Retry",
+                                color = AppColors.primary
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -381,6 +428,33 @@ private fun CategoryCard(
     }
 }
 
+@Composable
+fun CategoryCardShimmer(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .size(width = 130.dp, height = 150.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .width(130.dp)
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .shimmerEffect()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .width(80.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .shimmerEffect()
+        )
+    }
+}
+
 fun LazyListScope.newArrivalsSection(
     onCardClick: (String) -> Unit,
     onFavoriteClick: () -> Unit = {},
@@ -403,11 +477,10 @@ fun LazyListScope.newArrivalsSection(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                        .aspectRatio(0.75f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .shimmerEffect(),
+                ) {}
             }
         }
 

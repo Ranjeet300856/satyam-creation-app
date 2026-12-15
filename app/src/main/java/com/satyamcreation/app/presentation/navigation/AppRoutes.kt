@@ -10,7 +10,6 @@ sealed class AppRoutes(
     data object Profile : AppRoutes("profile")
     data object ProductListing : AppRoutes("product_listing/{categoryId}/{categoryName}") {
         fun createRoute(categoryId: String, categoryName: String): String {
-            // URL में स्पेस या स्पेशल कैरेक्टर सुरक्षित रखने के लिए Uri.encode इस्तेमाल करें
             val encodedName = android.net.Uri.encode(categoryName)
             return "product_listing/$categoryId/$encodedName"
         }

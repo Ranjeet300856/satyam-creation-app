@@ -77,6 +77,7 @@ import coil.compose.AsyncImage
 import com.satyamcreation.app.data.model.Product
 import com.satyamcreation.app.presentation.common.ImageSlider
 import com.satyamcreation.app.presentation.common.ProductViewModel
+import com.satyamcreation.app.presentation.common.shimmerEffect
 import com.satyamcreation.app.util.Resource
 
 @Composable
@@ -122,11 +123,10 @@ fun ProductDetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = AppColors.primary)
-                }
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(15.dp))
+                        .shimmerEffect()
+                ) {}
             }
 
             is Resource.Error -> {

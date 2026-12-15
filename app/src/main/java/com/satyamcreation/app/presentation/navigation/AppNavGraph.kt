@@ -51,6 +51,7 @@ fun AppNavGraph(
                 onProductCategoryClick = { categoryId, categoryName ->
                     navController.navigate(AppRoutes.ProductListing.createRoute(categoryId, categoryName))
                 },
+
                 onViewAllClick = { navController.navigate(AppRoutes.Category.route) },
                 onCardClick = { productId ->
                     navController.navigate(AppRoutes.ProductDetail.createRoute(productId))
@@ -80,6 +81,7 @@ fun AppNavGraph(
                 onCardClick = { productId ->
                     navController.navigate(AppRoutes.ProductDetail.createRoute(productId))
                 },
+
                 onSearchClick = { navController.navigate(AppRoutes.SearchProduct.route) },
                 productViewModel = productViewModel
             )

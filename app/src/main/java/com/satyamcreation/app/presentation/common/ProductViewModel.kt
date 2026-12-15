@@ -32,6 +32,7 @@ class ProductViewModel(
     val categoryProductsState: StateFlow<Resource<List<Product>>> = _categoryProductsState.asStateFlow()
 
     private var productDetailJob: Job? = null
+    private var categoriesJob: Job? = null
 
     init {
         fetchAllBanners()
@@ -41,18 +42,23 @@ class ProductViewModel(
 
     private fun fetchAllBanners() {
         viewModelScope.launch {
+            delay(10000)
             productRepository.getBanners().collect { _bannersState.value = it }
         }
     }
 
-    private fun fetchAllCategories() {
+    fun fetchAllCategories() {
+        categoriesJob?.cancel()
         viewModelScope.launch {
+            _categoriesState.value = Resource.Loading()
+            delay(10000)
             productRepository.getCategories().collect { _categoriesState.value = it }
         }
     }
 
     fun fetchAllProducts() {
         viewModelScope.launch {
+            delay(10000)
             productRepository.getAllProducts().collect { resource ->
                 _productsState.value = resource
             }
