@@ -8,6 +8,7 @@ sealed class AppRoutes(
     data object Category : AppRoutes("category")
     data object Wishlist : AppRoutes("wishlist")
     data object Profile : AppRoutes("profile")
+    data object SignUp : AppRoutes("signup")
     data object ProductListing : AppRoutes("product_listing/{categoryId}/{categoryName}") {
         fun createRoute(categoryId: String, categoryName: String): String {
             val encodedName = android.net.Uri.encode(categoryName)

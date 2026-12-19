@@ -16,6 +16,8 @@ import com.satyamcreation.app.presentation.productdetail.ProductDetailScreen
 import com.satyamcreation.app.presentation.productlist.ProductListingScreen
 import com.satyamcreation.app.presentation.profile.ProfileScreen
 import com.satyamcreation.app.presentation.searchproduct.SearchProductScreen
+import com.satyamcreation.app.presentation.signup.SignUpScreen
+import com.satyamcreation.app.presentation.signup.SignUpViewModel
 import com.satyamcreation.app.presentation.wishlist.WishlistScreen
 
 @Composable
@@ -23,6 +25,7 @@ fun AppNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
     val productViewModel: ProductViewModel = viewModel()
+    val signUpViewModel: SignUpViewModel = viewModel()
 
     val onTabSelected: (Int) -> Unit = { index ->
         val targetRoute = when(index) {
@@ -135,7 +138,15 @@ fun AppNavGraph(
         composable(route = AppRoutes.Profile.route) {
             ProfileScreen(
                 onTabSelected = onTabSelected,
-                onBackClick = { navController.popBackStack() }
+                onSignUpClick = { navController.navigate(AppRoutes.SignUp.route)}
+            )
+        }
+
+        //SignUp Screen Destination
+        composable(route = AppRoutes.SignUp.route) {
+            SignUpScreen(
+                onBackClick = { navController.popBackStack() },
+                signUpViewModel = signUpViewModel
             )
         }
 
